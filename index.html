@@ -207,7 +207,7 @@
     <header class="card stack">
       <div class="row">
         <div>
-          <div class="eyebrow mono"><span class="dot"></span>Księga Tur · Autokontrola 2027</div>
+          <div class="eyebrow mono"><span class="dot"></span>Księga Tur · v3 Kalendarz Live</div>
           <h1>System Dzienny &amp; Projektor 168h</h1>
         </div>
         <div class="row no-print" style="gap:6px;">
@@ -268,6 +268,11 @@
               <span id="protoProgressBadge" class="badge mono">0/10</span>
               <button id="btnPrintProto" class="btn btn-sm no-print">Drukuj A4</button>
             </div>
+          </div>
+          <div class="row no-print" style="gap:6px;">
+            <button id="protoPrevDay" class="btn btn-ghost btn-sm">← Wczoraj</button>
+            <button id="protoTodayDay" class="btn btn-sm">Dziś</button>
+            <button id="protoNextDay" class="btn btn-ghost btn-sm">Jutro →</button>
           </div>
           <div class="bar-track"><div id="protoBar" class="bar-fill" style="width:0%"></div></div>
         </div>
@@ -479,6 +484,51 @@
     const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
     const DAY_FULL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 
+    // Exact official course & exam dates (anonymized labels for public hosting)
+    // type: 'rach' = kurs stacjonarny rachunkowość, 'pod_doch' = kurs online podatki dochodowe,
+    //       'pod_vat' = kurs online VAT, 'exam_kurs' = egzamin kursu stacjonarnie,
+    //       'zjazd' = zjazd zaliczeniowy, 'exam_main' = egzamin główny 13.05
+    const EXACT_CALENDAR = {
+      // Styczeń 2027 (01.01–10.01 przerwa — brak kursów!)
+      '2027-01-11': { type: 'rach', time: '17:00–20:30', title: 'Kurs stacj. · Rachunkowość (17:00–20:30, wyjście ~16:15)' },
+      '2027-01-12': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      '2027-01-13': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
+      '2027-01-14': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      '2027-01-16': { type: 'zjazd', time: '08:00–18:00', title: 'Zjazd zaliczeniowy (sobota — sesja zimowa)' },
+      '2027-01-17': { type: 'zjazd', time: '08:00–18:00', title: 'Zjazd zaliczeniowy (niedziela — sesja zimowa)' },
+      '2027-01-18': { type: 'rach', time: '17:00–20:30', title: 'Kurs stacj. · Rachunkowość (17:00–20:30, wyjście ~16:15)' },
+      '2027-01-19': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
+      '2027-01-20': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
+      '2027-01-21': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      '2027-01-25': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
+      '2027-01-26': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
+      '2027-01-27': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
+      '2027-01-28': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      // Luty 2027 (01–07.02 ferie — brak kursów! Po 16.02 wt/czw wolne!)
+      '2027-02-08': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-02-09': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
+      '2027-02-10': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-02-11': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      '2027-02-15': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-02-16': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT — OSTATNIE ZAJĘCIA (17:00–20:15)' },
+      '2027-02-17': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-02-22': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-02-24': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      // Marzec 2027 (02.03 egzamin podatki stacj.; po 17.03 brak zajęć rachunkowości!)
+      '2027-03-01': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-03-02': { type: 'exam_kurs', time: '17:00–18:30', title: 'EGZAMIN STACJONARNY · Kurs Podatki (17:00–18:30)' },
+      '2027-03-03': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-03-08': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-03-10': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-03-15': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
+      '2027-03-17': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość — OSTATNIE ZAJĘCIA (17:00–20:15)' },
+      // Kwiecień & Maj 2027
+      '2027-04-05': { type: 'exam_kurs', time: '17:00–18:30', title: 'EGZAMIN STACJONARNY · Kurs Rachunkowość (17:00–18:30)' },
+      '2027-05-13': { type: 'exam_main', time: '09:00–14:00', title: 'EGZAMIN GŁÓWNY #1 (13.05.2027)' }
+    };
+
+    function getExactEvent(iso) { return EXACT_CALENDAR[iso] || null; }
+
     const PHASE_DEFAULTS = {
       A: {
         hours: { sleep: 52.5, work: 0, courses: 14.5, gym: 11, usWindow: 2.5, logistics: 10 },
@@ -581,82 +631,53 @@
       return state.days[iso];
     }
 
-    function getDayContext(dayIdx, phase, isZjazd) {
-      if (phase === 'A') {
-        if (dayIdx === 0 || dayIdx === 2) return 'Wolny dzień (nauka) + Kurs stacjonarny 17:00–20:15 (powrót ~21:00)';
-        if (dayIdx === 1 || dayIdx === 3) return 'Wolny dzień (nauka) + Kurs online 17:00–20:15';
-        if (dayIdx === 4) return 'Bloki nauki + Siłownia 17:00–18:30 (wykład nagrany)';
-        if (dayIdx === 5) return isZjazd ? 'Zjazd (sobota)' : 'Wolna sobota — bloki nauki + System';
-        return isZjazd ? 'Zjazd (niedziela) + siłownia 1.5h' : 'Wolna niedziela — nauka + siłownia 1.5h + 1h System + 18:30 Admin';
+    function getDayContext(dayIdx, phase, isZjazd, iso) {
+      const ev = iso ? getExactEvent(iso) : null;
+      const isWeekend = dayIdx >= 5;
+      const realZjazd = isZjazd || (ev && ev.type === 'zjazd');
+      if (ev && ev.type === 'exam_main') return 'DZIEŃ EGZAMINU GŁÓWNEGO #1 — pełne skupienie i spokój';
+      if (ev && ev.type === 'exam_kurs') return `${phase === 'A' ? 'Dzień wolny' : 'Etat'} + ${ev.title}`;
+      if (isWeekend) {
+        if (realZjazd) return ev ? ev.title : (dayIdx === 5 ? 'Zjazd (sobota)' : 'Zjazd (niedziela) + siłownia 1.5h');
+        return dayIdx === 5 ? 'Wolna sobota — bloki nauki + System' : 'Wolna niedziela — nauka + siłownia 1.5h + 1h System + 18:30 Admin';
       }
-      if (phase === 'B') {
-        if (dayIdx === 0 || dayIdx === 2) return 'TRYB PRZETRWANIA: Etat + Kurs stacjonarny 17:00–20:15';
-        if (dayIdx === 1 || dayIdx === 3) return 'TRYB PRZETRWANIA: Etat + Kurs online 17:00–20:15';
-        if (dayIdx === 4) return 'Etat + Siłownia 17:00–18:30';
-        if (dayIdx === 5) return isZjazd ? 'Zjazd (sobota)' : 'Wolna sobota — studia + baza Egzamin I';
-        return isZjazd ? 'Zjazd (niedziela) + siłownia 1.5h' : 'Wolna niedziela — Egzamin I + siłownia 1.5h + 1h System';
-      }
-      if (dayIdx === 0 || dayIdx === 2) return 'Etat + (do 5.04 kurs stacj., od 6.04 wolny wieczór → 2h Egzamin I)';
-      if (dayIdx === 1 || dayIdx === 3) return 'Etat + WOLNY WIECZÓR → 90–120 min Egzamin I';
-      if (dayIdx === 4) return 'Etat + Siłownia 17:00–18:30';
-      if (dayIdx === 5) return isZjazd ? 'Zjazd (sobota)' : 'Wolna sobota — 2 bloki Egzamin I (testy bez notatek)';
-      return isZjazd ? 'Zjazd (niedziela) + siłownia 1.5h' : 'Wolna niedziela — Egzamin I + siłownia 1.5h + 1h System';
+      if (dayIdx === 4) return (phase === 'A' ? 'Wolny dzień (nauka)' : 'Etat') + ' + Siłownia 17:00–18:30';
+      if (ev) return (phase === 'A' ? 'Wolny dzień (nauka) + ' : 'Etat + ') + ev.title;
+      // Weekday Mon-Thu with NO scheduled course on exact calendar!
+      if (phase === 'A') return 'Wolny dzień BEZ kursu wieczorem — pełny komfort na naukę, regenerację lub 3. trening';
+      if (phase === 'B') return 'Etat + WOLNY WIECZÓR (brak kursu w harmonogramie!) → baza pod Egzamin I / regeneracja';
+      return 'Etat + WOLNY WIECZÓR → 90–120 min Egzamin I (testy bez notatek)';
     }
 
-    function getDefaultTasks(dayIdx, phase, isZjazd) {
+    function getDefaultTasks(dayIdx, phase, isZjazd, iso) {
+      const ev = iso ? getExactEvent(iso) : null;
       const isWeekday = dayIdx < 5;
+      const realZjazd = isZjazd || (ev && ev.type === 'zjazd');
       const core = [];
-      if (phase === 'A') {
-        if (isWeekday) {
+      if (isWeekday) {
+        if (phase === 'A') {
           core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): Sesja / rachunkowość / po 17.01 Egzamin I' });
           core.push({ id: 'c_deep2', label: 'Blok #2 (90 min): zadania bez notatek / aplikacje zawodowe' });
-          if (dayIdx === 0 || dayIdx === 2) core.push({ id: 'c_course', label: 'Kurs stacjonarny (17:00–20:15)' });
-          else if (dayIdx === 1 || dayIdx === 3) core.push({ id: 'c_course', label: 'Kurs online (17:00–20:15) + 5 pkt notatki' });
-          else core.push({ id: 'c_gym', label: 'Siłownia (17:00–18:30) + białko/kalorie (62 → 77 kg)' });
-        } else if (dayIdx === 5) {
-          if (isZjazd) {
-            core.push({ id: 'c_zjazd', label: 'Zjazd (sobota)' });
-            core.push({ id: 'c_rev', label: '45 min powtórki + kalorie pod masę' });
-          } else {
-            core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): zaliczenia / egzaminy próbne' });
-            core.push({ id: 'c_deep2', label: 'Blok #2 (60–90 min): System / C1' });
-            core.push({ id: 'c_food', label: 'Nadwyżka kcal + 130g+ białka' });
-          }
         } else {
-          core.push({ id: 'c_deep1', label: isZjazd ? 'Zjazd (niedziela)' : 'Blok nauki (90 min) + Godzina Admin 18:30' });
-          core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h) — progres ciężaru' });
-          core.push({ id: 'c_arch', label: 'System — 1h audyt danych' });
-        }
-      } else if (phase === 'B') {
-        if (isWeekday) {
           core.push({ id: 'c_work', label: 'Praca na etacie — 100% egzekucji' });
-          if (dayIdx < 4) core.push({ id: 'c_course', label: dayIdx % 2 === 0 ? 'Kurs stacjonarny (17:00–20:15)' : 'Kurs online (17:00–20:15)' });
-          else core.push({ id: 'c_gym', label: 'Siłownia piątkowa (17:00–18:30)' });
-          core.push({ id: 'c_food', label: 'Pudełka i kalorie pod masę' });
+          core.push({ id: 'c_food', label: '4 posiłki / pudełka pod masę (62 → 77 kg)' });
+        }
+        if (dayIdx === 4) core.push({ id: 'c_gym', label: 'Siłownia piątkowa (17:00–18:30) + progres ciężaru' });
+        else if (ev) core.push({ id: 'c_course', label: ev.title });
+        else core.push({ id: 'c_evefree', label: phase === 'A' ? 'Wolny wieczór (brak kursu): powtórka 60 min / gotowanie / oddech' : 'Wolny wieczór (brak kursu): 90 min Egzamin I (testy bez notatek)' });
+      } else if (dayIdx === 5) {
+        if (realZjazd) {
+          core.push({ id: 'c_zjazd', label: ev ? ev.title : 'Zjazd (sobota)' });
+          core.push({ id: 'c_rev', label: '45 min powtórki + kalorie pod masę' });
         } else {
-          core.push({ id: 'c_deep1', label: isZjazd ? 'Zjazd' : '2×90 min nauki (studia + baza Egzamin I)' });
-          if (dayIdx === 6) {
-            core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h)' });
-            core.push({ id: 'c_arch', label: 'System — 1h przegląd' });
-          } else {
-            core.push({ id: 'c_c1', label: '45 min C1 (czytanie/słownictwo)' });
-          }
+          core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): zaliczenia / Egzamin I' });
+          core.push({ id: 'c_deep2', label: 'Blok #2 (60–90 min): System / C1' });
+          core.push({ id: 'c_food', label: '4 posiłki + 130g+ białka' });
         }
       } else {
-        if (isWeekday) {
-          core.push({ id: 'c_work', label: 'Praca na etacie — dowiezienie bez nadgodzin' });
-          if (dayIdx < 4) core.push({ id: 'c_exam1', label: 'Blok Egzamin I (90–120 min): testy bez notatek' });
-          else core.push({ id: 'c_gym', label: 'Siłownia piątkowa (17:00–18:30)' });
-          core.push({ id: 'c_food', label: 'Białko i kalorie na masę' });
-        } else {
-          core.push({ id: 'c_exam1', label: isZjazd ? 'Zjazd + 45 min fiszek Egzamin I' : '2×90 min Egzamin I — pełna symulacja kazusów' });
-          if (dayIdx === 6) {
-            core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h)' });
-            core.push({ id: 'c_arch', label: 'System — 1h weekend' });
-          } else {
-            core.push({ id: 'c_c1', label: '45 min C1' });
-          }
-        }
+        core.push({ id: 'c_deep1', label: realZjazd ? (ev ? ev.title : 'Zjazd (niedziela)') : 'Blok nauki (90 min) + 18:30 Godzina Admin' });
+        core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h) — progres ciężaru' });
+        core.push({ id: 'c_arch', label: 'System — 1h audyt danych + gotowanie pudełek' });
       }
       const anchors = [
         { id: 'a_nogames', label: 'Zero gier i zero scrollowania feedów (0 min)' },
@@ -667,11 +688,13 @@
       return { core, anchors };
     }
 
-    function getProtocolSteps(dayIdx, phase, isZjazd) {
+    function getProtocolSteps(dayIdx, phase, isZjazd, iso) {
+      const ev = iso ? getExactEvent(iso) : null;
       const isWeekday = dayIdx < 5;
       const isFri = dayIdx === 4;
-      const isMonWed = dayIdx === 0 || dayIdx === 2;
-      const isTueThu = dayIdx === 1 || dayIdx === 3;
+      const realZjazd = isZjazd || (ev && ev.type === 'zjazd');
+      const hasStacjEvening = ev && (ev.type === 'rach' || ev.type === 'exam_kurs');
+      const hasOnlineEvening = ev && (ev.type === 'pod_doch' || ev.type === 'pod_vat');
       const steps = [];
 
       if (isWeekday && phase === 'A') {
@@ -680,14 +703,14 @@
         steps.push({ id: 'p_b2', start: 9.33, end: 10.83, time: '09:20–10:50', tag: 'RDZEŃ #2', title: 'Drugi blok głęboki (90 min): zadania, korekta błędów / CV', detail: 'Po tym bloku najważniejsza robota intelektualna dnia jest już zrobiona.' });
         steps.push({ id: 'p_m2', start: 10.83, end: 11.75, time: '10:50–11:45', tag: 'POSIŁEK #2', title: 'Pełny Posiłek #2 (~750 kcal, białko) + zmywanie / krótki oddech', detail: 'Spokojne jedzenie bez ekranu, chwila odpoczynku dla głowy.' });
         steps.push({ id: 'p_b3', start: 11.75, end: 13.25, time: '11:45–13:15', tag: 'BLOK #3', title: 'Lżejszy blok (60–90 min): System / język C1 / sprawy bieżące', detail: 'Ostatnia kawa najpóźniej o 14:00.' });
-        steps.push({ id: 'p_life', start: 13.25, end: 16.25, time: '13:15–16:15', tag: 'ŻYCIE + #3', title: 'Logistyka, zakupy/gotowanie pudełek, Posiłek #3 (~750 kcal) + wyjście ~16:15', detail: 'Realne 3h buforu na jedzenie, odświeżenie się, ubranie i dojazd na 17:00.' });
+        steps.push({ id: 'p_life', start: 13.25, end: 16.25, time: '13:15–16:15', tag: 'ŻYCIE + #3', title: hasStacjEvening ? 'Logistyka, gotowanie, Posiłek #3 (~750 kcal) + WYJŚCIE ~16:15 na kurs' : 'Logistyka, zakupy/gotowanie pudełek, Posiłek #3 (~750 kcal) + odpoczynek', detail: hasStacjEvening ? 'Dziś kurs stacjonarny — wyjdź z zapasem ok. 16:15.' : 'Realne 3h buforu na normalne życie i jedzenie.' });
       } else if (isWeekday) {
         steps.push({ id: 'p_wake', start: 6.5, end: 7.2, time: '06:30–07:10', tag: 'PORANEK + #1', title: 'Pobudka, mycie twarzy/zębów, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna)', detail: 'Prysznic i spakowane 2 pudełka są gotowe z wieczora → sprawne wyjście ok. 07:10.' });
         steps.push({ id: 'p_work', start: 8.0, end: 16.0, time: '08:00–16:00', tag: 'ETAT + #2/#3', title: 'Praca na etacie + zjedzone 2 pudełka (Posiłek #2 ok. 11:30, #3 ok. 15:00)', detail: 'Zero wykresów w pracy; ostatnia kawa najpóźniej o 14:00.' });
-        steps.push({ id: 'p_comm', start: 16.0, end: 17.0, time: '16:00–17:00', tag: 'PRZEJAZD', title: 'Dojazd na kurs / powrót do domu + 10 min odświeżenia i resetu', detail: 'Przejście między rolami bez scrollowania telefonu.' });
-      } else if (isZjazd) {
+        steps.push({ id: 'p_comm', start: 16.0, end: 17.0, time: '16:00–17:00', tag: 'PRZEJAZD', title: hasStacjEvening ? 'Przejazd prosto na kurs stacjonarny (start 17:00)' : 'Powrót do domu + 15 min odświeżenia i resetu', detail: 'Przejście między rolami bez scrollowania telefonu.' });
+      } else if (realZjazd) {
         steps.push({ id: 'p_wake', start: 6.5, end: 7.5, time: '06:30–07:30', tag: 'PORANEK + #1', title: 'Pobudka, mycie, ubranie, waga + Posiłek #1 + spakowane 2 pudełka na zjazd', detail: 'Stałe paliwo nawet w dzień zjazdu.' });
-        steps.push({ id: 'p_zjazd', start: 8.0, end: 18.0, time: '08:00–18:00', tag: 'ZJAZD + #2/#3', title: 'Zjazd (obecność + pudełka w przerwach)' + (dayIdx === 6 ? ' → siłownia 1.5h po zjeździe' : ''), detail: 'W przerwach odpoczynek oczu zamiast bezmyślnego telefonu.' });
+        steps.push({ id: 'p_zjazd', start: 8.0, end: 18.0, time: '08:00–18:00', tag: 'ZJAZD + #2/#3', title: (ev ? ev.title : 'Zjazd') + ' + pudełka w przerwach' + (dayIdx === 6 ? ' → siłownia 1.5h po zjeździe' : ''), detail: 'W przerwach odpoczynek oczu zamiast bezmyślnego telefonu.' });
       } else {
         steps.push({ id: 'p_wake', start: 7.0, end: 8.0, time: '07:00–08:00', tag: 'PORANEK + #1', title: 'Pobudka, mycie, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna + D3)', detail: 'Spokojny start bez telefonu.' });
         steps.push({ id: 'p_wk1', start: 8.0, end: 11.3, time: '08:00–11:15', tag: 'WEEKEND #1', title: '2×90 min twardej nauki przed południem (z 15 min przerwą)', detail: 'Active recall pod sesję / Egzamin I.' });
@@ -696,10 +719,18 @@
       }
 
       if (isWeekday) {
-        if (isFri) steps.push({ id: 'p_eve', start: 17.0, end: 19.5, time: '17:00–19:30', tag: 'STAL + #3/#4', title: 'Siłownia piątkowa (~1.5h) + prysznic/powrót + konkretny posiłek potreningowy', detail: 'Zapisz progres ciężaru; wykład piątkowy nagrany.' });
-        else if (phase === 'C' && isTueThu) steps.push({ id: 'p_eve', start: 17.5, end: 20.0, time: '17:30–19:30', tag: 'EGZAMIN I', title: 'Blok Egzamin I (90–120 min — testy bez notatek)', detail: 'Wykorzystaj wolny wieczór po zakończeniu kursu online.' });
-        else if (phase === 'C' && isMonWed) steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: '17:00–20:15', tag: 'KURS/EGZ', title: 'Do 5.04 kurs stacj.; od 6.04 wolny wieczór → Egzamin I', detail: 'Przekąska/pudełko w przerwie, powrót ~21:00.' });
-        else steps.push({ id: 'p_eve', start: 17.0, end: 20.75, time: '17:00–20:45', tag: 'KURS', title: isMonWed ? 'Kurs stacjonarny (17:00–20:15 + powrót do domu ~21:00)' : 'Kurs online (17:00–20:15) + 5 pkt notatki i krótki oddech', detail: 'Po kursie nie planuj już kolejnej nauki.' });
+        if (isFri) {
+          steps.push({ id: 'p_eve', start: 17.0, end: 19.5, time: '17:00–19:30', tag: 'STAL + #3/#4', title: 'Siłownia piątkowa (~1.5h) + prysznic/powrót + posiłek potreningowy', detail: 'Zapisz progres ciężaru; wykład piątkowy nagrany.' });
+        } else if (ev && ev.type === 'exam_kurs') {
+          steps.push({ id: 'p_eve', start: 17.0, end: 19.2, time: ev.time, tag: 'EGZAMIN', title: ev.title, detail: 'Egzamin stacjonarny — bądź 15 min wcześniej.' });
+        } else if (hasStacjEvening) {
+          steps.push({ id: 'p_eve', start: 17.0, end: 21.0, time: ev.time, tag: 'KURS STACJ.', title: ev.title + ' (powrót ~21:00)', detail: 'Zjedz przekąskę w przerwie; po 21:00 nie planuj już nauki.' });
+        } else if (hasOnlineEvening) {
+          steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: ev.time, tag: 'KURS ONLINE', title: ev.title, detail: 'Po zajęciach 5-punktowa notatka i krótki reset oczu.' });
+        } else {
+          // Exact calendar confirms NO course today!
+          steps.push({ id: 'p_eve', start: 17.0, end: 20.0, time: '17:00–19:30', tag: 'WOLNY WIECZÓR', title: phase === 'A' ? 'BRAK KURSU DZIŚ — dodatkowy blok / 3. trening siłowy / spokojny wieczór' : 'BRAK KURSU DZIŚ → 90–120 min Egzamin I (testy bez notatek)', detail: 'Harmonogram potwierdza wolny wieczór — wykorzystaj go świadomie bez marnowania na ekran.' });
+        }
       }
 
       steps.push({ id: 'p_din', start: 21.0, end: 21.5, time: '21:00–21:30', tag: 'POSIŁEK #4', title: 'Kolacja (białko + lekkie węgle ~700 kcal) — domknięcie bilansu dnia', detail: 'Bez ciężkiego smażenia tuż przed snem.' });
@@ -711,7 +742,7 @@
 
     function calcDayScore(iso, dayIdx, weekKey) {
       const isZjazd = !!state.zjazdWeeks[weekKey];
-      const def = getDefaultTasks(dayIdx, state.phase, isZjazd);
+      const def = getDefaultTasks(dayIdx, state.phase, isZjazd, iso);
       const rec = getDayRecord(iso);
       const allCore = [...def.core, ...rec.custom];
       const coreDone = allCore.filter(t => rec.checked[t.id]).length;
@@ -769,7 +800,7 @@
       }
       const selIdx = weekISOs.indexOf(state.selectedDate);
       const selDateObj = parseISO(state.selectedDate);
-      const steps = getProtocolSteps(selIdx, state.phase, isZjazd);
+      const steps = getProtocolSteps(selIdx, state.phase, isZjazd, state.selectedDate);
       const rec = getDayRecord(state.selectedDate);
 
       const now = new Date();
@@ -777,7 +808,7 @@
       const isToday = state.selectedDate === formatISO(now);
       document.getElementById('protoNowClock').textContent = `Teraz: ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       document.getElementById('protoDayTitle').textContent = `${DAY_FULL[selIdx]}, ${String(selDateObj.getDate()).padStart(2,'0')}.${String(selDateObj.getMonth()+1).padStart(2,'0')}.${selDateObj.getFullYear()}`;
-      document.getElementById('protoDaySub').textContent = getDayContext(selIdx, state.phase, isZjazd);
+      document.getElementById('protoDaySub').textContent = getDayContext(selIdx, state.phase, isZjazd, state.selectedDate);
 
       const done = steps.filter(s => rec.proto[s.id]).length;
       document.getElementById('protoProgressBadge').textContent = `${done}/${steps.length}`;
@@ -861,7 +892,7 @@
       const selDateObj = parseISO(state.selectedDate);
       const sc = calcDayScore(state.selectedDate, selIdx, weekKey);
       document.getElementById('selectedDayTitle').textContent = `${DAY_FULL[selIdx]}, ${String(selDateObj.getDate()).padStart(2,'0')}.${String(selDateObj.getMonth()+1).padStart(2,'0')}.${selDateObj.getFullYear()}`;
-      document.getElementById('selectedDayContext').textContent = getDayContext(selIdx, state.phase, isZjazd);
+      document.getElementById('selectedDayContext').textContent = getDayContext(selIdx, state.phase, isZjazd, state.selectedDate);
       document.getElementById('dayScorePct').textContent = `${sc.total}%`;
       document.getElementById('dayScoreBar').style.width = `${sc.total}%`;
 
@@ -870,7 +901,7 @@
       else if (sc.total >= 60) { badge.textContent = 'UTRZYMANIE'; badge.style.color = 'var(--warn)'; badge.style.borderColor = 'var(--warn)'; }
       else { badge.textContent = sc.total === 0 ? 'OTWARTA' : 'STRATA'; badge.style.color = sc.total === 0 ? 'var(--muted)' : 'var(--err)'; badge.style.borderColor = sc.total === 0 ? 'var(--border)' : 'var(--err)'; }
 
-      const def = getDefaultTasks(selIdx, state.phase, isZjazd);
+      const def = getDefaultTasks(selIdx, state.phase, isZjazd, state.selectedDate);
       const rec = getDayRecord(state.selectedDate);
       const allCore = [...def.core, ...rec.custom];
       document.getElementById('coreCount').textContent = `${sc.coreDone}/${sc.coreTotal}`;
@@ -1005,7 +1036,7 @@
         const col = sc.total >= 85 ? 'var(--ok)' : (sc.total >= 60 ? 'var(--warn)' : 'var(--muted)');
         tr.innerHTML = `
           <td class="mono" style="white-space:nowrap;font-weight:600;">${DAY_NAMES[idx]} ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}</td>
-          <td class="muted">${escapeHtml(getDayContext(idx, state.phase, isZjazd))}</td>
+          <td class="muted">${escapeHtml(getDayContext(idx, state.phase, isZjazd, iso))}</td>
           <td class="mono" style="text-align:center;">${sc.coreDone}/${sc.coreTotal}</td>
           <td class="mono" style="text-align:center;">${sc.anchorDone}/${sc.anchorTotal}</td>
           <td class="mono" style="text-align:right;font-weight:700;color:${col}">${sc.total}%</td>
@@ -1051,6 +1082,19 @@
       btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); renderTabs(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     });
     document.getElementById('phaseSelect').onchange = (e) => { state.phase = e.target.value; saveState(); renderAll(); };
+    function shiftSelectedDay(delta) {
+      const d = parseISO(state.selectedDate);
+      d.setDate(d.getDate() + delta);
+      state.selectedDate = formatISO(d);
+      const monNow = getMonday(new Date());
+      const monNew = getMonday(d);
+      state.weekOffset = Math.round((monNew - monNow) / (7 * 86400000));
+      saveState();
+      renderAll();
+    }
+    document.getElementById('protoPrevDay').onclick = () => shiftSelectedDay(-1);
+    document.getElementById('protoNextDay').onclick = () => shiftSelectedDay(1);
+    document.getElementById('protoTodayDay').onclick = () => { state.weekOffset = 0; state.selectedDate = formatISO(new Date()); saveState(); renderAll(); };
     document.getElementById('prevWeek').onclick = () => { state.weekOffset--; saveState(); renderAll(); };
     document.getElementById('nextWeek').onclick = () => { state.weekOffset++; saveState(); renderAll(); };
     document.getElementById('goToday').onclick = () => { state.weekOffset = 0; state.selectedDate = formatISO(new Date()); saveState(); renderAll(); };
@@ -1108,9 +1152,15 @@
     };
     document.getElementById('timerReset').onclick = () => { clearInterval(timerInt); timerInt = null; timerSec = timerPreset; document.getElementById('timerToggle').textContent = 'Start'; updateTimer(); };
 
-    // Service Worker + Native Install Prompt
+    // Service Worker (Network-First) + auto-check updates + Native Install Prompt
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
+      let refreshed = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshed) { refreshed = true; location.reload(); }
+      });
     }
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
