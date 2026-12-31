@@ -207,7 +207,7 @@
     <header class="card stack">
       <div class="row">
         <div>
-          <div class="eyebrow mono"><span class="dot"></span>Księga Tur · v3 Kalendarz Live</div>
+          <div class="eyebrow mono"><span class="dot"></span>Księga Tur · v4 Pełny Kalendarz</div>
           <h1>System Dzienny &amp; Projektor 168h</h1>
         </div>
         <div class="row no-print" style="gap:6px;">
@@ -489,13 +489,18 @@
     //       'pod_vat' = kurs online VAT, 'exam_kurs' = egzamin kursu stacjonarnie,
     //       'zjazd' = zjazd zaliczeniowy, 'exam_main' = egzamin główny 13.05
     const EXACT_CALENDAR = {
-      // Styczeń 2027 (01.01–10.01 przerwa — brak kursów!)
+      // Styczeń 2027 (01.01–10.01 brak kursów! 05.01 i 07.01 też WOLNE!)
+      '2027-01-02': { type: 'gate', time: '09:00–11:30', title: 'FALA CV #1 — wysyłka 25–30 maili do biur/kancelarii' },
+      '2027-01-04': { type: 'gate', time: '12:00–14:00', title: 'FALA CV #2 — kolejne 20 biur + status przepisania ocen' },
+      '2027-01-09': { type: 'zjazd', time: '08:30–15:45', title: 'Zjazd (sobota): 8:30 Matma · 11:00 Rach. · 13:30 Prawo' },
+      '2027-01-10': { type: 'zjazd', time: '11:00–15:45', title: 'Zjazd (niedziela): 11:00 Zarz. (przepisanie) · 13:30 Mikro' },
       '2027-01-11': { type: 'rach', time: '17:00–20:30', title: 'Kurs stacj. · Rachunkowość (17:00–20:30, wyjście ~16:15)' },
-      '2027-01-12': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      '2027-01-12': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15) + zgłoszenie Egz. I' },
       '2027-01-13': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
-      '2027-01-14': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
-      '2027-01-16': { type: 'zjazd', time: '08:00–18:00', title: 'Zjazd zaliczeniowy (sobota — sesja zimowa)' },
-      '2027-01-17': { type: 'zjazd', time: '08:00–18:00', title: 'Zjazd zaliczeniowy (niedziela — sesja zimowa)' },
+      '2027-01-14': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15) · sen 22:30!' },
+      '2027-01-15': { type: 'gate', time: '11:00–13:00', title: 'Opcjonalny warsztat (11:00–13:00) + lekki przegląd wzorów do 17:00' },
+      '2027-01-16': { type: 'zjazd', time: '08:30–15:45', title: 'ZALICZENIE KOŃCOWE · Matematyka (8:30–10:45) + powtórka Mikro' },
+      '2027-01-17': { type: 'zjazd', time: '11:00–15:00', title: 'ZALICZENIE · Mikroekonomia (11:00–13:15) — koniec zjazdów!' },
       '2027-01-18': { type: 'rach', time: '17:00–20:30', title: 'Kurs stacj. · Rachunkowość (17:00–20:30, wyjście ~16:15)' },
       '2027-01-19': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
       '2027-01-20': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
@@ -504,7 +509,9 @@
       '2027-01-26': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
       '2027-01-27': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
       '2027-01-28': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
+      '2027-01-31': { type: 'zjazd', time: '09:00–13:00', title: 'EGZAMIN · Podstawy zarządzania (niedziela)' },
       // Luty 2027 (01–07.02 ferie — brak kursów! Po 16.02 wt/czw wolne!)
+      '2027-02-06': { type: 'zjazd', time: '10:00–11:30', title: 'EGZAMIN · Rachunkowość (10:00–11:30, test)' },
       '2027-02-08': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
       '2027-02-09': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
       '2027-02-10': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
@@ -524,7 +531,8 @@
       '2027-03-17': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość — OSTATNIE ZAJĘCIA (17:00–20:15)' },
       // Kwiecień & Maj 2027
       '2027-04-05': { type: 'exam_kurs', time: '17:00–18:30', title: 'EGZAMIN STACJONARNY · Kurs Rachunkowość (17:00–18:30)' },
-      '2027-05-13': { type: 'exam_main', time: '09:00–14:00', title: 'EGZAMIN GŁÓWNY #1 (13.05.2027)' }
+      '2027-04-22': { type: 'gate', time: '18:00–20:00', title: 'BRAMKA DECYZYJNA · Test próbny >=60% → opłata za Egzamin I (13.05)' },
+      '2027-05-13': { type: 'exam_main', time: '09:00–14:00', title: 'EGZAMIN GŁÓWNY #1 (13.05.2027 — CIT/PIT)' }
     };
 
     function getExactEvent(iso) { return EXACT_CALENDAR[iso] || null; }
@@ -733,6 +741,9 @@
         }
       }
 
+      if (ev && ev.type === 'gate') {
+        steps.splice(1, 0, { id: 'p_gate', start: 9.0, end: 13.0, time: ev.time, tag: 'BRAMKA', title: ev.title, detail: 'Kluczowy kamień milowy z Twojego planu 2027.' });
+      }
       steps.push({ id: 'p_din', start: 21.0, end: 21.5, time: '21:00–21:30', tag: 'POSIŁEK #4', title: 'Kolacja (białko + lekkie węgle ~700 kcal) — domknięcie bilansu dnia', detail: 'Bez ciężkiego smażenia tuż przed snem.' });
       steps.push({ id: 'p_us', start: 21.5, end: 22.05, time: '21:30–22:00', tag: 'OKNO US', title: isWeekday ? 'Jedyne okno na rynek / System (30 min — końcówka sesji US)' : 'Wykresy wyłączone (weekend)', detail: 'O 22:00 twardo zamykasz platformę bez względu na wynik.' });
       steps.push({ id: 'p_close', start: 22.05, end: 22.9, time: '22:05–22:50', tag: 'HIGIENA + RESET', title: 'Prysznic, zęby, cera + naszykowane ubrania/pudełka + 2-min bilans + telefon 3m od łóżka', detail: 'Ciepły prysznic ułatwia zaśnięcie i oszczędza 15 min rano.' });
