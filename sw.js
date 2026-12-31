@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ksiega-tur-pwa-v2';
+const CACHE_NAME = 'ksiega-tur-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -23,20 +23,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-First: always pulls fresh version when online, falls back to cache when offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
   );
 });
