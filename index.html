@@ -672,32 +672,40 @@
       const isFri = dayIdx === 4;
       const isMonWed = dayIdx === 0 || dayIdx === 2;
       const isTueThu = dayIdx === 1 || dayIdx === 3;
-      const steps = [
-        { id: 'p_wake', start: 6.5, end: 6.75, time: '06:30', tag: 'ROZRUCH', title: 'Pobudka + światło dzienne + waga (0 telefonu przez 90 min)', detail: 'Woda, okno 5 min, wpisz wagę na górze.' },
-        { id: 'p_fuel', start: 6.75, end: 7.5, time: '06:45', tag: 'PALIWO', title: 'Szejk masowy (700+ kcal, 40g białka) + 5g kreatyny + D3', detail: 'Zero myślenia rano; spakuj 2 pudełka jeśli wychodzisz.' }
-      ];
+      const steps = [];
+
       if (isWeekday && phase === 'A') {
-        steps.push({ id: 'p_b1', start: 7.5, end: 9.25, time: '07:30–09:15', tag: 'RDZEŃ #1', title: 'Najcięższy blok nauki (90 min, 1 okno — testy bez notatek)', detail: 'Do 17.01 sesja; po 17.01 baza pod Egzamin I.' });
-        steps.push({ id: 'p_b2', start: 9.5, end: 11.25, time: '09:30–11:15', tag: 'RDZEŃ #2', title: 'Drugi blok głęboki (90 min) po 15 min przerwy BEZ telefonu', detail: 'Zadania, korekta błędów lub aplikacje zawodowe.' });
-        steps.push({ id: 'p_b3', start: 12.0, end: 16.0, time: '12:00–16:00', tag: 'BLOK #3', title: 'Obiad (pudełko) + 60 min System/C1 + cięcie kofeiny 14:00', detail: 'Logistyka i reset przed wieczornym kursem.' });
+        steps.push({ id: 'p_wake', start: 6.5, end: 7.5, time: '06:30–07:30', tag: 'PORANEK + #1', title: 'Pobudka, mycie, zęby, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna + D3)', detail: 'Pełna godzina na higienę, światło dzienne i paliwo. Zero telefonu przez pierwsze 90 min.' });
+        steps.push({ id: 'p_b1', start: 7.5, end: 9.0, time: '07:30–09:00', tag: 'RDZEŃ #1', title: 'Najcięższy blok nauki (90 min, 1 okno — testy bez notatek)', detail: 'Do 17.01 sesja; po 17.01 baza pod Egzamin I. Potem 20 min przerwy BEZ telefonu.' });
+        steps.push({ id: 'p_b2', start: 9.33, end: 10.83, time: '09:20–10:50', tag: 'RDZEŃ #2', title: 'Drugi blok głęboki (90 min): zadania, korekta błędów / CV', detail: 'Po tym bloku najważniejsza robota intelektualna dnia jest już zrobiona.' });
+        steps.push({ id: 'p_m2', start: 10.83, end: 11.75, time: '10:50–11:45', tag: 'POSIŁEK #2', title: 'Pełny Posiłek #2 (~750 kcal, białko) + zmywanie / krótki oddech', detail: 'Spokojne jedzenie bez ekranu, chwila odpoczynku dla głowy.' });
+        steps.push({ id: 'p_b3', start: 11.75, end: 13.25, time: '11:45–13:15', tag: 'BLOK #3', title: 'Lżejszy blok (60–90 min): System / język C1 / sprawy bieżące', detail: 'Ostatnia kawa najpóźniej o 14:00.' });
+        steps.push({ id: 'p_life', start: 13.25, end: 16.25, time: '13:15–16:15', tag: 'ŻYCIE + #3', title: 'Logistyka, zakupy/gotowanie pudełek, Posiłek #3 (~750 kcal) + wyjście ~16:15', detail: 'Realne 3h buforu na jedzenie, odświeżenie się, ubranie i dojazd na 17:00.' });
       } else if (isWeekday) {
-        steps.push({ id: 'p_work', start: 8.0, end: 16.0, time: '08:00–16:00', tag: 'ETAT', title: 'Praca na etacie (100% egzekucji, zero wykresów)', detail: 'Kofeina max do 14:00; pudełko zjedzone w pracy.' });
+        steps.push({ id: 'p_wake', start: 6.5, end: 7.2, time: '06:30–07:10', tag: 'PORANEK + #1', title: 'Pobudka, mycie twarzy/zębów, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna)', detail: 'Prysznic i spakowane 2 pudełka są gotowe z wieczora → sprawne wyjście ok. 07:10.' });
+        steps.push({ id: 'p_work', start: 8.0, end: 16.0, time: '08:00–16:00', tag: 'ETAT + #2/#3', title: 'Praca na etacie + zjedzone 2 pudełka (Posiłek #2 ok. 11:30, #3 ok. 15:00)', detail: 'Zero wykresów w pracy; ostatnia kawa najpóźniej o 14:00.' });
+        steps.push({ id: 'p_comm', start: 16.0, end: 17.0, time: '16:00–17:00', tag: 'PRZEJAZD', title: 'Dojazd na kurs / powrót do domu + 10 min odświeżenia i resetu', detail: 'Przejście między rolami bez scrollowania telefonu.' });
       } else if (isZjazd) {
-        steps.push({ id: 'p_zjazd', start: 8.0, end: 18.0, time: '08:00–18:00', tag: 'ZJAZD', title: 'Zjazd + spakowane pudełka pod masę', detail: 'W przerwach zero scrollowania; w niedzielę siłownia 1.5h.' });
+        steps.push({ id: 'p_wake', start: 6.5, end: 7.5, time: '06:30–07:30', tag: 'PORANEK + #1', title: 'Pobudka, mycie, ubranie, waga + Posiłek #1 + spakowane 2 pudełka na zjazd', detail: 'Stałe paliwo nawet w dzień zjazdu.' });
+        steps.push({ id: 'p_zjazd', start: 8.0, end: 18.0, time: '08:00–18:00', tag: 'ZJAZD + #2/#3', title: 'Zjazd (obecność + pudełka w przerwach)' + (dayIdx === 6 ? ' → siłownia 1.5h po zjeździe' : ''), detail: 'W przerwach odpoczynek oczu zamiast bezmyślnego telefonu.' });
       } else {
-        steps.push({ id: 'p_wk1', start: 8.0, end: 11.5, time: '08:00–11:30', tag: 'WEEKEND #1', title: '2×90 min twardej nauki przed południem', detail: 'Active recall pod sesję / Egzamin I.' });
-        steps.push({ id: 'p_wk2', start: 13.0, end: 19.5, time: '13:00–19:30', tag: 'STAL/LOGISTYKA', title: dayIdx === 6 ? 'Siłownia 1.5h + gotowanie pudełek + 1h System + 18:30 Admin' : 'Posiłek + 60 min C1/System + regeneracja bez gier', detail: 'W niedzielę o 20:00 15-min audyt tygodnia.' });
+        steps.push({ id: 'p_wake', start: 7.0, end: 8.0, time: '07:00–08:00', tag: 'PORANEK + #1', title: 'Pobudka, mycie, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna + D3)', detail: 'Spokojny start bez telefonu.' });
+        steps.push({ id: 'p_wk1', start: 8.0, end: 11.3, time: '08:00–11:15', tag: 'WEEKEND #1', title: '2×90 min twardej nauki przed południem (z 15 min przerwą)', detail: 'Active recall pod sesję / Egzamin I.' });
+        steps.push({ id: 'p_m2', start: 11.3, end: 12.5, time: '11:15–12:30', tag: 'POSIŁEK #2', title: 'Pełny Posiłek #2 (~750 kcal) + porządek / oddech', detail: 'Krótki spacer lub reset bez gier.' });
+        steps.push({ id: 'p_wk2', start: 12.5, end: 19.5, time: '12:30–19:30', tag: 'STAL / DOM + #3', title: dayIdx === 6 ? 'Siłownia 1.5h + Posiłek #3 + gotowanie pudełek + 1h System + 18:30 Godzina Admin' : 'Posiłek #3 + 60 min C1/System + zakupy/regeneracja bez gier', detail: 'W niedzielę o 20:00 15-min audyt tygodnia.' });
       }
+
       if (isWeekday) {
-        if (isFri) steps.push({ id: 'p_eve', start: 17.0, end: 19.0, time: '17:00–18:30', tag: 'STAL', title: 'Siłownia piątkowa (~1.5h) + posiłek potreningowy', detail: 'Zapisz progres ciężaru; wykład piątkowy nagrany.' });
-        else if (phase === 'C' && isTueThu) steps.push({ id: 'p_eve', start: 17.5, end: 20.0, time: '17:30–19:30', tag: 'EGZAMIN I', title: 'Blok Egzamin I (90–120 min)', detail: 'Testy bez notatek — wykorzystaj wolny wieczór.' });
-        else if (phase === 'C' && isMonWed) steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: '17:00–20:15', tag: 'KURS/EGZ', title: 'Do 5.04 kurs stacj.; od 6.04 wolny wieczór → Egzamin I', detail: 'Zjedz pudełko w przerwie, zero dodatkowego ślęczenia po 21:00.' });
-        else steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: '17:00–20:15', tag: 'KURS', title: isMonWed ? 'Kurs stacjonarny (17:00–20:15, powrót ~21:00)' : 'Kurs online (17:00–20:15) + notatka 5 pkt', detail: 'Po 20:30 nie planuj kolejnej nauki — regeneracja.' });
+        if (isFri) steps.push({ id: 'p_eve', start: 17.0, end: 19.5, time: '17:00–19:30', tag: 'STAL + #3/#4', title: 'Siłownia piątkowa (~1.5h) + prysznic/powrót + konkretny posiłek potreningowy', detail: 'Zapisz progres ciężaru; wykład piątkowy nagrany.' });
+        else if (phase === 'C' && isTueThu) steps.push({ id: 'p_eve', start: 17.5, end: 20.0, time: '17:30–19:30', tag: 'EGZAMIN I', title: 'Blok Egzamin I (90–120 min — testy bez notatek)', detail: 'Wykorzystaj wolny wieczór po zakończeniu kursu online.' });
+        else if (phase === 'C' && isMonWed) steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: '17:00–20:15', tag: 'KURS/EGZ', title: 'Do 5.04 kurs stacj.; od 6.04 wolny wieczór → Egzamin I', detail: 'Przekąska/pudełko w przerwie, powrót ~21:00.' });
+        else steps.push({ id: 'p_eve', start: 17.0, end: 20.75, time: '17:00–20:45', tag: 'KURS', title: isMonWed ? 'Kurs stacjonarny (17:00–20:15 + powrót do domu ~21:00)' : 'Kurs online (17:00–20:15) + 5 pkt notatki i krótki oddech', detail: 'Po kursie nie planuj już kolejnej nauki.' });
       }
-      steps.push({ id: 'p_din', start: 20.75, end: 21.5, time: '21:00', tag: 'KOLACJA', title: 'Lekka kolacja (białko + węgle) + szybka pielęgnacja cery', detail: 'Domknięcie dziennej puli kalorii bez obciążania żołądka.' });
-      steps.push({ id: 'p_us', start: 21.5, end: 22.05, time: '21:30–22:00', tag: 'OKNO US', title: isWeekday ? 'Jedyne okno na rynek / System (30 min)' : 'Wykresy wyłączone (weekend)', detail: 'O 22:00 zamykasz platformę bez względu na wynik.' });
-      steps.push({ id: 'p_close', start: 22.05, end: 22.75, time: '22:05–22:40', tag: 'ZAMKNIĘCIE', title: '2-min bilans + otwarty 1 materiał na rano + telefon w szarości 3m od łóżka', detail: 'Czyścisz RAM głowy przed snem.' });
-      steps.push({ id: 'p_sleep', start: 22.75, end: 24.0, time: '23:00', tag: 'SEN', title: 'Światła zgaszone — sen 23:00–06:30 (7.5h)', detail: 'Fundament masy, cery i wyników na egzaminach.' });
+
+      steps.push({ id: 'p_din', start: 21.0, end: 21.5, time: '21:00–21:30', tag: 'POSIŁEK #4', title: 'Kolacja (białko + lekkie węgle ~700 kcal) — domknięcie bilansu dnia', detail: 'Bez ciężkiego smażenia tuż przed snem.' });
+      steps.push({ id: 'p_us', start: 21.5, end: 22.05, time: '21:30–22:00', tag: 'OKNO US', title: isWeekday ? 'Jedyne okno na rynek / System (30 min — końcówka sesji US)' : 'Wykresy wyłączone (weekend)', detail: 'O 22:00 twardo zamykasz platformę bez względu na wynik.' });
+      steps.push({ id: 'p_close', start: 22.05, end: 22.9, time: '22:05–22:50', tag: 'HIGIENA + RESET', title: 'Prysznic, zęby, cera + naszykowane ubrania/pudełka + 2-min bilans + telefon 3m od łóżka', detail: 'Ciepły prysznic ułatwia zaśnięcie i oszczędza 15 min rano.' });
+      steps.push({ id: 'p_sleep', start: 22.9, end: 24.0, time: '23:00', tag: 'SEN', title: 'Światła zgaszone — twardy sen 23:00–06:30 (7.5h)', detail: 'Fundament masy (62 → 77 kg), cery i pamięci.' });
       return steps;
     }
 
