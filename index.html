@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Księga Tur" />
+  <title>Księga Tur — Autokontrola 2027</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #2c333d;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --gold: #d4a359;
+      --gold-ink: #0d1117;
+      --sec: #21262d;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --err: #f85149;
+      --c1: #388bfd;
+      --c2: #d4a359;
+      --c3: #3fb950;
+      --c4: #a371f7;
+      --c5: #f78166;
+      --c6: #6e7681;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px; line-height: 1.45;
+      min-height: 100%;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .wrap {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 12px calc(78px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-x: hidden;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .subcard {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 720px) {
+      .wrap { padding: 18px 20px 28px; }
+      .grid4 { grid-template-columns: repeat(4, 1fr); }
+      .desk2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .desk3 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+      .bottom-nav { display: none !important; }
+      .desk-tabs { display: flex !important; }
+    }
+    .desk-tabs { display: none; gap: 6px; flex-wrap: wrap; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; }
+    h1 { margin: 2px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+    h2 { margin: 0; font-size: 14px; font-weight: 650; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .stat-val { font-size: 15px; font-weight: 650; margin-top: 2px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--sec); color: var(--fg);
+      border-radius: 8px; padding: 8px 11px;
+      font-size: 12px; font-weight: 550; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 36px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 650; }
+    .btn-ghost { background: var(--bg); color: var(--muted); }
+    .btn-sm { padding: 5px 9px; min-height: 30px; font-size: 12px; }
+    select, input[type="text"], input[type="number"], textarea {
+      background: var(--bg); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; width: 100%;
+      font-family: inherit;
+    }
+    textarea { resize: none; }
+    .divider { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+    .bar-track {
+      width: 100%; height: 8px; border-radius: 99px;
+      background: var(--bg); border: 1px solid var(--border); overflow: hidden;
+    }
+    .bar-fill { height: 100%; background: var(--gold); transition: width .2s ease; }
+    .stacked-track {
+      width: 100%; height: 16px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      overflow: hidden; display: flex;
+    }
+    .item-row {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 12px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; transition: border-color .15s;
+    }
+    .item-row.active-now { border-color: var(--gold); }
+    .item-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 2px;
+      accent-color: var(--gold); flex-shrink: 0; cursor: pointer;
+    }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+    .badge {
+      font-size: 11px; font-weight: 650; padding: 3px 8px;
+      border-radius: 6px; border: 1px solid var(--border);
+      display: inline-flex; align-items: center;
+    }
+    .tag {
+      font-size: 10px; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .tag-now { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 700; }
+    .day-pill {
+      padding: 8px 4px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; font-size: 11px;
+    }
+    .day-pill.sel { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 700; }
+    .day-bar { width: 18px; height: 3px; border-radius: 4px; }
+    .timer-num { font-size: 34px; font-weight: 700; text-align: center; padding: 4px 0; letter-spacing: .03em; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 500px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 500; }
+    tr.click-row { cursor: pointer; }
+    tr.click-row:hover { background: var(--bg); }
+    .table-wrap { overflow-x: auto; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+    .install-banner {
+      background: linear-gradient(135deg, rgba(212,163,89,0.16), rgba(22,27,34,0.95));
+      border: 1px solid rgba(212,163,89,0.55);
+      border-radius: var(--radius); padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(22,27,34,0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .bnav-btn {
+      appearance: none; border: 1px solid transparent;
+      background: transparent; color: var(--muted);
+      border-radius: 9px; padding: 7px 4px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .bnav-btn.active { background: var(--gold); color: var(--gold-ink); }
+    @media print {
+      .bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; color: #111; }
+      .card, .subcard, .item-row { background: #fff; border-color: #bbb; color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- PWA INSTALL BANNER (visible when browser supports direct install) -->
+    <div id="installBanner" class="install-banner hidden no-print">
+      <div>
+        <div style="font-size:13px;font-weight:650;">Zainstaluj „Księgę Tur” na ekranie głównym</div>
+        <div class="muted">Pełny ekran bez paska przeglądarki · 100% offline</div>
+      </div>
+      <button id="btnInstallPwa" class="btn btn-gold btn-sm">Zainstaluj</button>
+    </div>
+
+    <!-- TOP COMMAND HEADER -->
+    <header class="card stack">
+      <div class="row">
+        <div>
+          <div class="eyebrow mono"><span class="dot"></span>Księga Tur · Autokontrola 2027</div>
+          <h1>System Dzienny &amp; Projektor 168h</h1>
+        </div>
+        <div class="row no-print" style="gap:6px;">
+          <button id="btnExport" class="btn btn-sm">Eksport</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import
+            <input id="inputImport" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid4">
+        <div class="subcard">
+          <div class="stat-label">Budżet 1560 tyg.</div>
+          <div id="statTurn" class="stat-val mono">—</div>
+        </div>
+        <div class="subcard">
+          <div class="stat-label">Sesja (16.01)</div>
+          <div id="statExamA" class="stat-val mono">—</div>
+        </div>
+        <div class="subcard">
+          <div class="stat-label">Egzamin I (13.05)</div>
+          <div id="statExamB" class="stat-val mono">—</div>
+        </div>
+        <div class="subcard">
+          <div class="stat-label">Bilans tygodnia</div>
+          <div id="statWeekScore" class="stat-val mono">—</div>
+        </div>
+      </div>
+
+      <div class="row divider no-print">
+        <div class="desk-tabs">
+          <button data-tab="protocol" class="tab-btn btn btn-sm">0. Protokół 06:30–23:00</button>
+          <button data-tab="daily" class="tab-btn btn btn-sm">1. Tura dzienna</button>
+          <button data-tab="weekly" class="tab-btn btn btn-sm">2. Projektor 168h</button>
+          <button data-tab="shield" class="tab-btn btn btn-sm">3. Tarcza Zero-Noise</button>
+        </div>
+        <div style="flex:1; min-width:210px; max-width:340px;">
+          <select id="phaseSelect" aria-label="Faza harmonogramu">
+            <option value="A">Faza A · Sprint Zimowy (I 2027 · bez etatu)</option>
+            <option value="B">Faza B · Tryb Przetrwania (II 2027 · etat + 4 kursy)</option>
+            <option value="C">Faza C · Kampania Egzamin I (III–V 2027 · pn–czw)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== TAB 0: FLIGHT CHECKLIST 06:30–23:00 ===================== -->
+    <section id="tab-protocol" class="stack">
+      <div class="desk3 stack">
+        <div class="card stack" style="justify-content:space-between;">
+          <div class="row">
+            <div>
+              <h2 id="protoDayTitle">Protokół dnia</h2>
+              <div id="protoDaySub" class="muted" style="margin-top:2px;">—</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <span id="protoProgressBadge" class="badge mono">0/10</span>
+              <button id="btnPrintProto" class="btn btn-sm no-print">Drukuj A4</button>
+            </div>
+          </div>
+          <div class="bar-track"><div id="protoBar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card stack">
+          <div class="row">
+            <span class="stat-label mono" style="text-transform:uppercase;">Waga rano (cel 76 kg)</span>
+            <span id="weightAvgLabel" class="stat-label mono">śr. 7d: —</span>
+          </div>
+          <div class="row" style="flex-wrap:nowrap;">
+            <input id="weightInput" type="number" step="0.1" min="45" max="120" placeholder="np. 62.5" class="mono" />
+            <button id="btnSaveWeight" class="btn btn-gold btn-sm">Zapisz</button>
+          </div>
+          <div>
+            <div class="row mono" style="font-size:11px; color:var(--muted); margin-bottom:4px;">
+              <span>62 kg</span>
+              <span id="weightCurrentLabel" style="color:var(--fg); font-weight:650;">—</span>
+              <span>77 kg</span>
+            </div>
+            <div class="bar-track" style="height:6px;"><div id="weightBar" class="bar-fill" style="background:var(--ok); width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="row">
+          <div>
+            <h2>Checklista lotnicza doby (06:30 → 23:00)</h2>
+            <div class="muted">Wstajesz i wykonujesz kolejno — zero porannych decyzji.</div>
+          </div>
+          <span id="protoNowClock" class="muted mono">—</span>
+        </div>
+        <div id="protocolSteps" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 1: DAILY TURN ===================== -->
+    <section id="tab-daily" class="hidden stack">
+      <div class="card stack">
+        <div class="row">
+          <div class="row" style="gap:6px;">
+            <button id="prevWeek" class="btn btn-ghost btn-sm">←</button>
+            <span id="weekLabel" class="mono" style="font-size:12px;">Tydzień</span>
+            <button id="nextWeek" class="btn btn-ghost btn-sm">→</button>
+            <button id="goToday" class="btn btn-sm">Dziś</button>
+          </div>
+          <label class="row" style="gap:7px; cursor:pointer; font-size:12px; color:var(--muted);">
+            <input id="toggleZjazd" type="checkbox" style="width:16px;height:16px;accent-color:var(--gold);" />
+            <span>Weekend = Zjazd</span>
+          </label>
+        </div>
+        <div id="dayStrip" class="grid7"></div>
+      </div>
+
+      <div class="desk3 stack">
+        <div class="card stack" style="justify-content:space-between;">
+          <div class="row">
+            <div>
+              <h2 id="selectedDayTitle">—</h2>
+              <div id="selectedDayContext" class="muted" style="margin-top:2px;">—</div>
+            </div>
+            <span id="dayVerdictBadge" class="badge mono">—</span>
+          </div>
+          <div>
+            <div class="row" style="margin-bottom:6px; font-size:12px;">
+              <span class="muted">Ważony wynik (70% Rdzeń · 30% Zero-Noise)</span>
+              <span id="dayScorePct" class="mono" style="font-weight:700;">0%</span>
+            </div>
+            <div class="bar-track"><div id="dayScoreBar" class="bar-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="card stack" style="justify-content:space-between;">
+          <div class="row">
+            <span class="stat-label mono" style="text-transform:uppercase;">Blok głęboki</span>
+            <div class="row" style="gap:4px;">
+              <button data-mins="50" class="preset-btn btn btn-ghost btn-sm">50m</button>
+              <button data-mins="90" class="preset-btn btn btn-ghost btn-sm">90m</button>
+            </div>
+          </div>
+          <div id="timerDisplay" class="timer-num mono">50:00</div>
+          <div class="grid2">
+            <button id="timerToggle" class="btn btn-gold">Start</button>
+            <button id="timerReset" class="btn btn-ghost">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="desk2 stack">
+        <div class="card stack">
+          <div class="row">
+            <div>
+              <h2>Rdzeń Tury (70%)</h2>
+              <div class="muted">Zadania przesuwające realny wynik</div>
+            </div>
+            <span id="coreCount" class="muted mono">0/0</span>
+          </div>
+          <div id="coreList" class="stack"></div>
+          <form id="customTaskForm" class="row divider" style="flex-wrap:nowrap;">
+            <input id="customTaskInput" type="text" placeholder="Dodaj cel tury na ten dzień..." />
+            <button type="submit" class="btn btn-sm">+ Dodaj</button>
+          </form>
+        </div>
+
+        <div class="card stack">
+          <div class="row">
+            <div>
+              <h2>Kotwice Zero-Noise (30%)</h2>
+              <div class="muted">Ochrona uwagi, snu i biologii</div>
+            </div>
+            <span id="anchorCount" class="muted mono">0/0</span>
+          </div>
+          <div id="anchorList" class="stack"></div>
+          <div class="divider stack" style="gap:6px;">
+            <label for="dayAuditNote" class="muted">Zamknięcie tury (22:00) — gdzie był opór / wyciek czasu?</label>
+            <textarea id="dayAuditNote" rows="2" placeholder="1–2 konkretne zdania..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: WEEKLY 168H PROJECTOR ===================== -->
+    <section id="tab-weekly" class="hidden stack">
+      <div class="card stack">
+        <div class="row">
+          <div>
+            <h2>Projektor Budżetu Czasu (168 h / tydzień)</h2>
+            <div class="muted">Twardy rachunek wolnych godzin i prognoza pod Egzamin I (13.05)</div>
+          </div>
+          <button id="btnResetPhaseHours" class="btn btn-ghost btn-sm">Domyślne fazy</button>
+        </div>
+
+        <div>
+          <div class="row" style="margin-bottom:6px; font-size:12px;">
+            <span class="muted">Alokacja 168 godzin</span>
+            <span id="freeHoursReadout" class="mono" style="font-weight:650;">—</span>
+          </div>
+          <div id="hoursBar" class="stacked-track"></div>
+          <div id="hoursLegend" class="legend"></div>
+        </div>
+
+        <div id="slidersGrid" class="desk2 stack divider"></div>
+
+        <div class="desk2 stack divider">
+          <div class="subcard">
+            <div class="stat-label">Wolny blok strategiczny / tydz.</div>
+            <div id="projWeeklyFree" class="stat-val mono" style="font-size:18px;">—</div>
+            <div id="projSplit" class="mono muted" style="margin-top:6px;">—</div>
+          </div>
+          <div class="subcard">
+            <div class="stat-label">Prognoza Egzamin I (3.03–13.05 przy etacie)</div>
+            <div id="projExamTotal" class="stat-val mono" style="font-size:18px;">—</div>
+            <div id="projExamNote" class="muted" style="margin-top:4px;">Cel: 80–120 h</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="row">
+          <div>
+            <h2>Macierz Tygodnia (Pn–Nd)</h2>
+            <div class="muted">Dotknij dowolny dzień, aby przejść do odhaczania</div>
+          </div>
+          <span id="matrixSummary" class="muted mono">—</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dzień</th>
+                <th>Stałe bloki dnia</th>
+                <th style="text-align:center;">Rdzeń</th>
+                <th style="text-align:center;">Zero-Noise</th>
+                <th style="text-align:right;">Wynik</th>
+              </tr>
+            </thead>
+            <tbody id="weekMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: ZERO-NOISE SHIELD ===================== -->
+    <section id="tab-shield" class="hidden stack">
+      <div class="card stack">
+        <div class="row">
+          <div>
+            <h2>Tarcza Zero-Noise — Bariery systemowe</h2>
+            <div class="muted">Ustaw raz, zamiast codziennie walczyć siłą woli o 22:30.</div>
+          </div>
+          <span id="shieldProgress" class="badge mono">0/0</span>
+        </div>
+        <div id="shieldGrid" class="desk2 stack divider"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav no-print" aria-label="Nawigacja">
+    <button data-tab="protocol" class="bnav-btn"><span>06:30</span><span>Protokół</span></button>
+    <button data-tab="daily" class="bnav-btn"><span>P&amp;L</span><span>Tura</span></button>
+    <button data-tab="weekly" class="bnav-btn"><span>168h</span><span>Tydzień</span></button>
+    <button data-tab="shield" class="bnav-btn"><span>0-Szum</span><span>Tarcza</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'ksiega_tur_2027_v1';
+    const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
+    const DAY_FULL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
+
+    const PHASE_DEFAULTS = {
+      A: {
+        hours: { sleep: 52.5, work: 0, courses: 14.5, gym: 11, usWindow: 2.5, logistics: 10 },
+        splitLabel: (free) => [
+          `• Sesja (do 17.01) / Egzamin I + CV: ${(free * 0.60).toFixed(1)} h`,
+          `• System + strategia: ${(free * 0.25).toFixed(1)} h`,
+          `• Język C1 / bufor: ${(free * 0.15).toFixed(1)} h`
+        ]
+      },
+      B: {
+        hours: { sleep: 52.5, work: 46, courses: 14.5, gym: 10, usWindow: 2.5, logistics: 10 },
+        splitLabel: (free) => [
+          `• Studia + baza pod Egzamin I (weekendy): ${(free * 0.65).toFixed(1)} h`,
+          `• System (utrzymanie): ${(free * 0.20).toFixed(1)} h`,
+          `• Regeneracja / bufor: ${(free * 0.15).toFixed(1)} h`
+        ]
+      },
+      C: {
+        hours: { sleep: 52.5, work: 45, courses: 4, gym: 10, usWindow: 2.5, logistics: 10 },
+        splitLabel: (free) => [
+          `• Egzamin I (materiał główny): ${(free * 0.70).toFixed(1)} h`,
+          `• Studia + C1: ${(free * 0.20).toFixed(1)} h`,
+          `• System (1h weekend): ${(free * 0.10).toFixed(1)} h`
+        ]
+      }
+    };
+
+    const SHIELD_GROUPS = [
+      {
+        title: '1. Komputer (Windows)',
+        items: [
+          { id: 'sh_games', text: 'Gry i launchery (Steam/Epic/Riot) usunięte + wylogowane hasła' },
+          { id: 'sh_blocker', text: 'Cold Turkey Blocker lub NextDNS na bloki nauki i po 22:00' },
+          { id: 'sh_profile', text: 'Profil przeglądarki „Kuźnia”: zero SM + wtyczka Unhook (bez feedu YouTube)' },
+          { id: 'sh_onetab', text: 'Zasada 1 okna — wykresy/platforma zamknięte poza 21:30–22:00' }
+        ]
+      },
+      {
+        title: '2. Telefon (Android)',
+        items: [
+          { id: 'sh_gray', text: 'Skala szarości (czarno-biały ekran) od 21:00 lub 24/7' },
+          { id: 'sh_charger', text: 'Ładowarka 3 metry od łóżka (telefon nie śpi przy głowie)' },
+          { id: 'sh_home', text: 'Czysty ekran główny: max 4 narzędzia, zero ikon social media' },
+          { id: 'sh_notifs', text: 'Wyłączone powiadomienia poza połączeniami, bankiem i alertami' }
+        ]
+      },
+      {
+        title: '3. Dopamina & Anty-relaps',
+        items: [
+          { id: 'sh_market', text: 'Rynek oglądany WYŁĄCZNIE 21:30–22:00 (żeby nie zastąpił gier)' },
+          { id: 'sh_desk', text: 'Reset biurka o 22:15: otwarty 1 konkretny materiał na jutro rano' },
+          { id: 'sh_replacement', text: 'Gotowy plan B na nudę (siłownia / spacer / książka / 1 zadanie)' },
+          { id: 'sh_sleep', text: 'Hard-stop ekranów 22:40 → sen 23:00–06:30' }
+        ]
+      }
+    ];
+
+    function formatISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+      return d;
+    }
+    function getWeekDates(offset) {
+      const base = getMonday(new Date());
+      base.setDate(base.getDate() + offset * 7);
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        return d;
+      });
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        phase: 'A', activeTab: 'protocol', weekOffset: 0,
+        selectedDate: formatISO(new Date()), zjazdWeeks: {},
+        days: {}, weights: {}, customHours: {}, shield: { sh_games: true }
+      };
+    }
+    let state = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function getDayRecord(iso) {
+      if (!state.days[iso]) state.days[iso] = { checked: {}, proto: {}, custom: [], note: '' };
+      if (!state.days[iso].proto) state.days[iso].proto = {};
+      return state.days[iso];
+    }
+
+    function getDayContext(dayIdx, phase, isZjazd) {
+      if (phase === 'A') {
+        if (dayIdx === 0 || dayIdx === 2) return 'Wolny dzień (nauka) + Kurs stacjonarny 17:00–20:15 (powrót ~21:00)';
+        if (dayIdx === 1 || dayIdx === 3) return 'Wolny dzień (nauka) + Kurs online 17:00–20:15';
+        if (dayIdx === 4) return 'Bloki nauki + Siłownia 17:00–18:30 (wykład nagrany)';
+        if (dayIdx === 5) return isZjazd ? 'Zjazd (sobota)' : 'Wolna sobota — bloki nauki + System';
+        return isZjazd ? 'Zjazd (niedziela) + siłownia 1.5h' : 'Wolna niedziela — nauka + siłownia 1.5h + 1h System + 18:30 Admin';
+      }
+      if (phase === 'B') {
+        if (dayIdx === 0 || dayIdx === 2) return 'TRYB PRZETRWANIA: Etat + Kurs stacjonarny 17:00–20:15';
+        if (dayIdx === 1 || dayIdx === 3) return 'TRYB PRZETRWANIA: Etat + Kurs online 17:00–20:15';
+        if (dayIdx === 4) return 'Etat + Siłownia 17:00–18:30';
+        if (dayIdx === 5) return isZjazd ? 'Zjazd (sobota)' : 'Wolna sobota — studia + baza Egzamin I';
+        return isZjazd ? 'Zjazd (niedziela) + siłownia 1.5h' : 'Wolna niedziela — Egzamin I + siłownia 1.5h + 1h System';
+      }
+      if (dayIdx === 0 || dayIdx === 2) return 'Etat + (do 5.04 kurs stacj., od 6.04 wolny wieczór → 2h Egzamin I)';
+      if (dayIdx === 1 || dayIdx === 3) return 'Etat + WOLNY WIECZÓR → 90–120 min Egzamin I';
+      if (dayIdx === 4) return 'Etat + Siłownia 17:00–18:30';
+      if (dayIdx === 5) return isZjazd ? 'Zjazd (sobota)' : 'Wolna sobota — 2 bloki Egzamin I (testy bez notatek)';
+      return isZjazd ? 'Zjazd (niedziela) + siłownia 1.5h' : 'Wolna niedziela — Egzamin I + siłownia 1.5h + 1h System';
+    }
+
+    function getDefaultTasks(dayIdx, phase, isZjazd) {
+      const isWeekday = dayIdx < 5;
+      const core = [];
+      if (phase === 'A') {
+        if (isWeekday) {
+          core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): Sesja / rachunkowość / po 17.01 Egzamin I' });
+          core.push({ id: 'c_deep2', label: 'Blok #2 (90 min): zadania bez notatek / aplikacje zawodowe' });
+          if (dayIdx === 0 || dayIdx === 2) core.push({ id: 'c_course', label: 'Kurs stacjonarny (17:00–20:15)' });
+          else if (dayIdx === 1 || dayIdx === 3) core.push({ id: 'c_course', label: 'Kurs online (17:00–20:15) + 5 pkt notatki' });
+          else core.push({ id: 'c_gym', label: 'Siłownia (17:00–18:30) + białko/kalorie (62 → 77 kg)' });
+        } else if (dayIdx === 5) {
+          if (isZjazd) {
+            core.push({ id: 'c_zjazd', label: 'Zjazd (sobota)' });
+            core.push({ id: 'c_rev', label: '45 min powtórki + kalorie pod masę' });
+          } else {
+            core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): zaliczenia / egzaminy próbne' });
+            core.push({ id: 'c_deep2', label: 'Blok #2 (60–90 min): System / C1' });
+            core.push({ id: 'c_food', label: 'Nadwyżka kcal + 130g+ białka' });
+          }
+        } else {
+          core.push({ id: 'c_deep1', label: isZjazd ? 'Zjazd (niedziela)' : 'Blok nauki (90 min) + Godzina Admin 18:30' });
+          core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h) — progres ciężaru' });
+          core.push({ id: 'c_arch', label: 'System — 1h audyt danych' });
+        }
+      } else if (phase === 'B') {
+        if (isWeekday) {
+          core.push({ id: 'c_work', label: 'Praca na etacie — 100% egzekucji' });
+          if (dayIdx < 4) core.push({ id: 'c_course', label: dayIdx % 2 === 0 ? 'Kurs stacjonarny (17:00–20:15)' : 'Kurs online (17:00–20:15)' });
+          else core.push({ id: 'c_gym', label: 'Siłownia piątkowa (17:00–18:30)' });
+          core.push({ id: 'c_food', label: 'Pudełka i kalorie pod masę' });
+        } else {
+          core.push({ id: 'c_deep1', label: isZjazd ? 'Zjazd' : '2×90 min nauki (studia + baza Egzamin I)' });
+          if (dayIdx === 6) {
+            core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h)' });
+            core.push({ id: 'c_arch', label: 'System — 1h przegląd' });
+          } else {
+            core.push({ id: 'c_c1', label: '45 min C1 (czytanie/słownictwo)' });
+          }
+        }
+      } else {
+        if (isWeekday) {
+          core.push({ id: 'c_work', label: 'Praca na etacie — dowiezienie bez nadgodzin' });
+          if (dayIdx < 4) core.push({ id: 'c_exam1', label: 'Blok Egzamin I (90–120 min): testy bez notatek' });
+          else core.push({ id: 'c_gym', label: 'Siłownia piątkowa (17:00–18:30)' });
+          core.push({ id: 'c_food', label: 'Białko i kalorie na masę' });
+        } else {
+          core.push({ id: 'c_exam1', label: isZjazd ? 'Zjazd + 45 min fiszek Egzamin I' : '2×90 min Egzamin I — pełna symulacja kazusów' });
+          if (dayIdx === 6) {
+            core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h)' });
+            core.push({ id: 'c_arch', label: 'System — 1h weekend' });
+          } else {
+            core.push({ id: 'c_c1', label: '45 min C1' });
+          }
+        }
+      }
+      const anchors = [
+        { id: 'a_nogames', label: 'Zero gier i zero scrollowania feedów (0 min)' },
+        { id: 'a_us', label: isWeekday ? 'Rynek / System WYŁĄCZNIE 21:30–22:00' : 'Zero wykresów poza 1h weekendową' },
+        { id: 'a_phone', label: 'Telefon w szarości / 3m od łóżka przed 22:45' },
+        { id: 'a_sleep', label: 'Sen 23:00–06:30 (min. 7h regeneracji)' }
+      ];
+      return { core, anchors };
+    }
+
+    function getProtocolSteps(dayIdx, phase, isZjazd) {
+      const isWeekday = dayIdx < 5;
+      const isFri = dayIdx === 4;
+      const isMonWed = dayIdx === 0 || dayIdx === 2;
+      const isTueThu = dayIdx === 1 || dayIdx === 3;
+      const steps = [
+        { id: 'p_wake', start: 6.5, end: 6.75, time: '06:30', tag: 'ROZRUCH', title: 'Pobudka + światło dzienne + waga (0 telefonu przez 90 min)', detail: 'Woda, okno 5 min, wpisz wagę na górze.' },
+        { id: 'p_fuel', start: 6.75, end: 7.5, time: '06:45', tag: 'PALIWO', title: 'Szejk masowy (700+ kcal, 40g białka) + 5g kreatyny + D3', detail: 'Zero myślenia rano; spakuj 2 pudełka jeśli wychodzisz.' }
+      ];
+      if (isWeekday && phase === 'A') {
+        steps.push({ id: 'p_b1', start: 7.5, end: 9.25, time: '07:30–09:15', tag: 'RDZEŃ #1', title: 'Najcięższy blok nauki (90 min, 1 okno — testy bez notatek)', detail: 'Do 17.01 sesja; po 17.01 baza pod Egzamin I.' });
+        steps.push({ id: 'p_b2', start: 9.5, end: 11.25, time: '09:30–11:15', tag: 'RDZEŃ #2', title: 'Drugi blok głęboki (90 min) po 15 min przerwy BEZ telefonu', detail: 'Zadania, korekta błędów lub aplikacje zawodowe.' });
+        steps.push({ id: 'p_b3', start: 12.0, end: 16.0, time: '12:00–16:00', tag: 'BLOK #3', title: 'Obiad (pudełko) + 60 min System/C1 + cięcie kofeiny 14:00', detail: 'Logistyka i reset przed wieczornym kursem.' });
+      } else if (isWeekday) {
+        steps.push({ id: 'p_work', start: 8.0, end: 16.0, time: '08:00–16:00', tag: 'ETAT', title: 'Praca na etacie (100% egzekucji, zero wykresów)', detail: 'Kofeina max do 14:00; pudełko zjedzone w pracy.' });
+      } else if (isZjazd) {
+        steps.push({ id: 'p_zjazd', start: 8.0, end: 18.0, time: '08:00–18:00', tag: 'ZJAZD', title: 'Zjazd + spakowane pudełka pod masę', detail: 'W przerwach zero scrollowania; w niedzielę siłownia 1.5h.' });
+      } else {
+        steps.push({ id: 'p_wk1', start: 8.0, end: 11.5, time: '08:00–11:30', tag: 'WEEKEND #1', title: '2×90 min twardej nauki przed południem', detail: 'Active recall pod sesję / Egzamin I.' });
+        steps.push({ id: 'p_wk2', start: 13.0, end: 19.5, time: '13:00–19:30', tag: 'STAL/LOGISTYKA', title: dayIdx === 6 ? 'Siłownia 1.5h + gotowanie pudełek + 1h System + 18:30 Admin' : 'Posiłek + 60 min C1/System + regeneracja bez gier', detail: 'W niedzielę o 20:00 15-min audyt tygodnia.' });
+      }
+      if (isWeekday) {
+        if (isFri) steps.push({ id: 'p_eve', start: 17.0, end: 19.0, time: '17:00–18:30', tag: 'STAL', title: 'Siłownia piątkowa (~1.5h) + posiłek potreningowy', detail: 'Zapisz progres ciężaru; wykład piątkowy nagrany.' });
+        else if (phase === 'C' && isTueThu) steps.push({ id: 'p_eve', start: 17.5, end: 20.0, time: '17:30–19:30', tag: 'EGZAMIN I', title: 'Blok Egzamin I (90–120 min)', detail: 'Testy bez notatek — wykorzystaj wolny wieczór.' });
+        else if (phase === 'C' && isMonWed) steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: '17:00–20:15', tag: 'KURS/EGZ', title: 'Do 5.04 kurs stacj.; od 6.04 wolny wieczór → Egzamin I', detail: 'Zjedz pudełko w przerwie, zero dodatkowego ślęczenia po 21:00.' });
+        else steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: '17:00–20:15', tag: 'KURS', title: isMonWed ? 'Kurs stacjonarny (17:00–20:15, powrót ~21:00)' : 'Kurs online (17:00–20:15) + notatka 5 pkt', detail: 'Po 20:30 nie planuj kolejnej nauki — regeneracja.' });
+      }
+      steps.push({ id: 'p_din', start: 20.75, end: 21.5, time: '21:00', tag: 'KOLACJA', title: 'Lekka kolacja (białko + węgle) + szybka pielęgnacja cery', detail: 'Domknięcie dziennej puli kalorii bez obciążania żołądka.' });
+      steps.push({ id: 'p_us', start: 21.5, end: 22.05, time: '21:30–22:00', tag: 'OKNO US', title: isWeekday ? 'Jedyne okno na rynek / System (30 min)' : 'Wykresy wyłączone (weekend)', detail: 'O 22:00 zamykasz platformę bez względu na wynik.' });
+      steps.push({ id: 'p_close', start: 22.05, end: 22.75, time: '22:05–22:40', tag: 'ZAMKNIĘCIE', title: '2-min bilans + otwarty 1 materiał na rano + telefon w szarości 3m od łóżka', detail: 'Czyścisz RAM głowy przed snem.' });
+      steps.push({ id: 'p_sleep', start: 22.75, end: 24.0, time: '23:00', tag: 'SEN', title: 'Światła zgaszone — sen 23:00–06:30 (7.5h)', detail: 'Fundament masy, cery i wyników na egzaminach.' });
+      return steps;
+    }
+
+    function calcDayScore(iso, dayIdx, weekKey) {
+      const isZjazd = !!state.zjazdWeeks[weekKey];
+      const def = getDefaultTasks(dayIdx, state.phase, isZjazd);
+      const rec = getDayRecord(iso);
+      const allCore = [...def.core, ...rec.custom];
+      const coreDone = allCore.filter(t => rec.checked[t.id]).length;
+      const anchorDone = def.anchors.filter(t => rec.checked[t.id]).length;
+      const corePct = allCore.length ? (coreDone / allCore.length) : 0;
+      const anchorPct = def.anchors.length ? (anchorDone / def.anchors.length) : 0;
+      return {
+        total: Math.round((corePct * 0.70 + anchorPct * 0.30) * 100),
+        coreDone, coreTotal: allCore.length, anchorDone, anchorTotal: def.anchors.length
+      };
+    }
+
+    function renderHeaderStats() {
+      const now = new Date();
+      const weeksPassed = Math.max(1, Math.floor((now - new Date(2026, 11, 17)) / (7 * 86400000)) + 1);
+      document.getElementById('statTurn').textContent = `Tura ${weeksPassed} / 1560`;
+      const examADays = Math.ceil((new Date(2027, 0, 16) - now) / 86400000);
+      document.getElementById('statExamA').textContent = examADays > 0 ? `${examADays} dni` : (examADays >= -2 ? 'TRWA' : 'OK');
+      const examBDays = Math.ceil((new Date(2027, 4, 13) - now) / 86400000);
+      document.getElementById('statExamB').textContent = examBDays > 0 ? `${examBDays} dni` : 'TERMIN';
+
+      const weekDates = getWeekDates(state.weekOffset);
+      const weekKey = formatISO(weekDates[0]);
+      let wins = 0, sum = 0;
+      weekDates.forEach((d, i) => {
+        const sc = calcDayScore(formatISO(d), i, weekKey);
+        if (sc.total >= 80) wins++;
+        sum += sc.total;
+      });
+      document.getElementById('statWeekScore').textContent = `${wins}/7 · ${Math.round(sum / 7)}%`;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const a = btn.dataset.tab === state.activeTab;
+        btn.className = 'tab-btn btn btn-sm ' + (a ? 'btn-gold' : 'btn-ghost');
+      });
+      document.querySelectorAll('.bnav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+      ['protocol', 'daily', 'weekly', 'shield'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', state.activeTab !== t);
+      });
+      document.getElementById('phaseSelect').value = state.phase;
+    }
+
+    function renderProtocol() {
+      const weekDates = getWeekDates(state.weekOffset);
+      const weekKey = formatISO(weekDates[0]);
+      const isZjazd = !!state.zjazdWeeks[weekKey];
+      const weekISOs = weekDates.map(formatISO);
+      if (!weekISOs.includes(state.selectedDate)) {
+        const todayISO = formatISO(new Date());
+        state.selectedDate = weekISOs.includes(todayISO) ? todayISO : weekISOs[0];
+      }
+      const selIdx = weekISOs.indexOf(state.selectedDate);
+      const selDateObj = parseISO(state.selectedDate);
+      const steps = getProtocolSteps(selIdx, state.phase, isZjazd);
+      const rec = getDayRecord(state.selectedDate);
+
+      const now = new Date();
+      const nowH = now.getHours() + now.getMinutes() / 60;
+      const isToday = state.selectedDate === formatISO(now);
+      document.getElementById('protoNowClock').textContent = `Teraz: ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      document.getElementById('protoDayTitle').textContent = `${DAY_FULL[selIdx]}, ${String(selDateObj.getDate()).padStart(2,'0')}.${String(selDateObj.getMonth()+1).padStart(2,'0')}.${selDateObj.getFullYear()}`;
+      document.getElementById('protoDaySub').textContent = getDayContext(selIdx, state.phase, isZjazd);
+
+      const done = steps.filter(s => rec.proto[s.id]).length;
+      document.getElementById('protoProgressBadge').textContent = `${done}/${steps.length}`;
+      document.getElementById('protoBar').style.width = `${Math.round((done / steps.length) * 100)}%`;
+
+      const container = document.getElementById('protocolSteps');
+      container.innerHTML = '';
+      steps.forEach(st => {
+        const checked = !!rec.proto[st.id];
+        const isCurrent = isToday && !checked && nowH >= st.start && nowH < st.end;
+        const row = document.createElement('label');
+        row.className = 'item-row' + (isCurrent ? ' active-now' : '');
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span class="mono" style="font-size:12px; font-weight:700; color:var(--gold);">${st.time}</span>
+              <span class="tag mono">${st.tag}</span>
+              ${isCurrent ? '<span class="tag tag-now mono">TERAZ</span>' : ''}
+            </div>
+            <div class="${checked ? 'done-text' : ''}" style="font-size:13px; font-weight:550; margin-top:3px;">${escapeHtml(st.title)}</div>
+            <div class="muted" style="margin-top:2px;">${escapeHtml(st.detail)}</div>
+          </div>
+        `;
+        row.querySelector('input').onchange = (e) => {
+          rec.proto[st.id] = e.target.checked;
+          saveState();
+          renderProtocol();
+        };
+        container.appendChild(row);
+      });
+
+      if (!state.weights) state.weights = {};
+      const wInp = document.getElementById('weightInput');
+      if (document.activeElement !== wInp) wInp.value = state.weights[state.selectedDate] ?? '';
+      const entries = Object.entries(state.weights).sort((a, b) => a[0].localeCompare(b[0]));
+      const latestW = entries.length ? entries[entries.length - 1][1] : 62.0;
+      const last7 = entries.slice(-7).map(e => e[1]);
+      const avg7 = last7.length ? (last7.reduce((a, b) => a + b, 0) / last7.length).toFixed(1) : '62.0';
+      document.getElementById('weightAvgLabel').textContent = `śr. 7d: ${avg7} kg`;
+      document.getElementById('weightCurrentLabel').textContent = `${Number(latestW).toFixed(1)} kg`;
+      document.getElementById('weightBar').style.width = `${Math.max(0, Math.min(100, ((latestW - 62) / 15) * 100))}%`;
+    }
+
+    function renderDaily() {
+      const weekDates = getWeekDates(state.weekOffset);
+      const weekKey = formatISO(weekDates[0]);
+      const isZjazd = !!state.zjazdWeeks[weekKey];
+      document.getElementById('toggleZjazd').checked = isZjazd;
+
+      const d0 = weekDates[0], d6 = weekDates[6];
+      document.getElementById('weekLabel').textContent =
+        `${String(d0.getDate()).padStart(2,'0')}.${String(d0.getMonth()+1).padStart(2,'0')} – ${String(d6.getDate()).padStart(2,'0')}.${String(d6.getMonth()+1).padStart(2,'0')}.${d6.getFullYear()}`;
+
+      const weekISOs = weekDates.map(formatISO);
+      if (!weekISOs.includes(state.selectedDate)) {
+        const todayISO = formatISO(new Date());
+        state.selectedDate = weekISOs.includes(todayISO) ? todayISO : weekISOs[0];
+      }
+
+      const dayStrip = document.getElementById('dayStrip');
+      dayStrip.innerHTML = '';
+      const todayISO = formatISO(new Date());
+      weekDates.forEach((d, idx) => {
+        const iso = formatISO(d);
+        const sc = calcDayScore(iso, idx, weekKey);
+        const isSel = iso === state.selectedDate;
+        const btn = document.createElement('button');
+        btn.className = 'day-pill' + (isSel ? ' sel' : '');
+        const col = sc.total >= 85 ? 'var(--ok)' : (sc.total >= 60 ? 'var(--warn)' : 'var(--border)');
+        btn.innerHTML = `
+          <span>${DAY_NAMES[idx]}${iso === todayISO ? '·' : ''}</span>
+          <span class="mono">${String(d.getDate()).padStart(2,'0')}</span>
+          <span class="day-bar" style="background:${isSel ? 'currentColor' : col}"></span>
+        `;
+        btn.onclick = () => { state.selectedDate = iso; saveState(); renderAll(); };
+        dayStrip.appendChild(btn);
+      });
+
+      const selIdx = weekISOs.indexOf(state.selectedDate);
+      const selDateObj = parseISO(state.selectedDate);
+      const sc = calcDayScore(state.selectedDate, selIdx, weekKey);
+      document.getElementById('selectedDayTitle').textContent = `${DAY_FULL[selIdx]}, ${String(selDateObj.getDate()).padStart(2,'0')}.${String(selDateObj.getMonth()+1).padStart(2,'0')}.${selDateObj.getFullYear()}`;
+      document.getElementById('selectedDayContext').textContent = getDayContext(selIdx, state.phase, isZjazd);
+      document.getElementById('dayScorePct').textContent = `${sc.total}%`;
+      document.getElementById('dayScoreBar').style.width = `${sc.total}%`;
+
+      const badge = document.getElementById('dayVerdictBadge');
+      if (sc.total >= 85) { badge.textContent = 'WYGRANA'; badge.style.color = 'var(--ok)'; badge.style.borderColor = 'var(--ok)'; }
+      else if (sc.total >= 60) { badge.textContent = 'UTRZYMANIE'; badge.style.color = 'var(--warn)'; badge.style.borderColor = 'var(--warn)'; }
+      else { badge.textContent = sc.total === 0 ? 'OTWARTA' : 'STRATA'; badge.style.color = sc.total === 0 ? 'var(--muted)' : 'var(--err)'; badge.style.borderColor = sc.total === 0 ? 'var(--border)' : 'var(--err)'; }
+
+      const def = getDefaultTasks(selIdx, state.phase, isZjazd);
+      const rec = getDayRecord(state.selectedDate);
+      const allCore = [...def.core, ...rec.custom];
+      document.getElementById('coreCount').textContent = `${sc.coreDone}/${sc.coreTotal}`;
+      document.getElementById('anchorCount').textContent = `${sc.anchorDone}/${sc.anchorTotal}`;
+
+      const coreList = document.getElementById('coreList');
+      coreList.innerHTML = '';
+      allCore.forEach(item => {
+        const checked = !!rec.checked[item.id];
+        const isCustom = item.id.startsWith('cust_');
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.style.justifyContent = 'space-between';
+        row.innerHTML = `
+          <label style="display:flex; align-items:flex-start; gap:10px; flex:1; cursor:pointer;">
+            <input type="checkbox" ${checked ? 'checked' : ''} />
+            <span class="${checked ? 'done-text' : ''}" style="font-size:13px;">${escapeHtml(item.label)}</span>
+          </label>
+          ${isCustom ? '<button class="btn btn-ghost btn-sm del-btn" style="padding:2px 7px;min-height:24px;">×</button>' : ''}
+        `;
+        row.querySelector('input').onchange = (e) => { rec.checked[item.id] = e.target.checked; saveState(); renderAll(); };
+        if (isCustom) {
+          row.querySelector('.del-btn').onclick = () => {
+            rec.custom = rec.custom.filter(c => c.id !== item.id);
+            delete rec.checked[item.id];
+            saveState(); renderAll();
+          };
+        }
+        coreList.appendChild(row);
+      });
+
+      const anchorList = document.getElementById('anchorList');
+      anchorList.innerHTML = '';
+      def.anchors.forEach(item => {
+        const checked = !!rec.checked[item.id];
+        const row = document.createElement('label');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <span class="${checked ? 'done-text' : ''}" style="font-size:13px;">${escapeHtml(item.label)}</span>
+        `;
+        row.querySelector('input').onchange = (e) => { rec.checked[item.id] = e.target.checked; saveState(); renderAll(); };
+        anchorList.appendChild(row);
+      });
+
+      const noteEl = document.getElementById('dayAuditNote');
+      if (document.activeElement !== noteEl) noteEl.value = rec.note || '';
+    }
+
+    function renderWeekly() {
+      const weekDates = getWeekDates(state.weekOffset);
+      const weekKey = formatISO(weekDates[0]);
+      const isZjazd = !!state.zjazdWeeks[weekKey];
+      const h = { ...PHASE_DEFAULTS[state.phase].hours, ...(state.customHours[state.phase] || {}) };
+      const zjazdH = isZjazd ? 16 : 0;
+      const fixed = h.sleep + h.work + h.courses + h.gym + h.usWindow + h.logistics + zjazdH;
+      const free = Math.max(0, +(168 - fixed).toFixed(1));
+      document.getElementById('freeHoursReadout').textContent = `Zajęte: ${fixed.toFixed(1)}h · Wolne: ${free.toFixed(1)}h / 168h`;
+
+      const segs = [
+        { label: 'Sen', val: h.sleep, col: 'var(--c6)' },
+        { label: 'Praca', val: h.work, col: 'var(--c1)' },
+        { label: 'Kursy', val: h.courses, col: 'var(--c4)' },
+        { label: 'Zjazd', val: zjazdH, col: 'var(--c5)' },
+        { label: 'Siłownia/Logistyka', val: h.gym + h.logistics + h.usWindow, col: 'var(--c2)' },
+        { label: 'Strategiczne', val: free, col: 'var(--c3)' }
+      ];
+      const bar = document.getElementById('hoursBar');
+      const legend = document.getElementById('hoursLegend');
+      bar.innerHTML = ''; legend.innerHTML = '';
+      segs.forEach(s => {
+        if (s.val <= 0) return;
+        const d = document.createElement('div');
+        d.style.width = `${Math.min(100, (s.val / 168) * 100)}%`;
+        d.style.background = s.col;
+        bar.appendChild(d);
+        const l = document.createElement('span');
+        l.innerHTML = `<span class="swatch" style="background:${s.col}"></span>${s.label}: <strong class="mono" style="color:var(--fg)">${s.val.toFixed(1)}h</strong>`;
+        legend.appendChild(l);
+      });
+
+      const specs = [
+        { key: 'sleep', label: 'Sen (tyg.)', min: 42, max: 63, step: 0.5 },
+        { key: 'work', label: 'Praca + dojazdy', min: 0, max: 55, step: 1 },
+        { key: 'courses', label: 'Kursy + dojazd', min: 0, max: 18, step: 0.5 },
+        { key: 'gym', label: 'Siłownia + gotowanie', min: 4, max: 18, step: 0.5 },
+        { key: 'logistics', label: 'Logistyka / admin', min: 4, max: 20, step: 1 },
+        { key: 'usWindow', label: 'Okno US (21:30–22:00)', min: 1, max: 6, step: 0.5 }
+      ];
+      const grid = document.getElementById('slidersGrid');
+      grid.innerHTML = '';
+      specs.forEach(sp => {
+        const box = document.createElement('div');
+        box.className = 'subcard';
+        box.innerHTML = `
+          <div class="row" style="margin-bottom:4px; font-size:12px;">
+            <span class="muted">${sp.label}</span>
+            <span class="mono" style="font-weight:700;">${h[sp.key]} h</span>
+          </div>
+          <input type="range" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${h[sp.key]}" />
+        `;
+        box.querySelector('input').oninput = (e) => {
+          if (!state.customHours[state.phase]) state.customHours[state.phase] = {};
+          state.customHours[state.phase][sp.key] = parseFloat(e.target.value);
+          saveState(); renderWeekly();
+        };
+        grid.appendChild(box);
+      });
+
+      document.getElementById('projWeeklyFree').textContent = `${free.toFixed(1)} h`;
+      document.getElementById('projSplit').innerHTML = PHASE_DEFAULTS[state.phase].splitLabel(free).map(x => `<div>${x}</div>`).join('');
+
+      const projWork = state.phase === 'A' ? 45 : h.work;
+      const baseNon = h.sleep + projWork + h.gym + h.usWindow + h.logistics + 8;
+      const estExam = Math.round((Math.max(0, 168 - (baseNon + 7.5)) * 5 + Math.max(0, 168 - baseNon) * 5) * 0.33);
+      document.getElementById('projExamTotal').textContent = `~${estExam} h`;
+      const pNote = document.getElementById('projExamNote');
+      if (estExam >= 100) { pNote.textContent = `Bezpieczny zapas (cel 80–120 h, etat ${projWork}h)`; pNote.style.color = 'var(--ok)'; }
+      else if (estExam >= 80) { pNote.textContent = `W punkt (cel 80–120 h, etat ${projWork}h)`; pNote.style.color = 'var(--warn)'; }
+      else { pNote.textContent = `Za ciasno (<80 h) — zetnij logistykę lub pilnuj weekendów`; pNote.style.color = 'var(--err)'; }
+
+      const tbody = document.getElementById('weekMatrixBody');
+      tbody.innerHTML = '';
+      let wins = 0;
+      weekDates.forEach((d, idx) => {
+        const iso = formatISO(d);
+        const sc = calcDayScore(iso, idx, weekKey);
+        if (sc.total >= 80) wins++;
+        const tr = document.createElement('tr');
+        tr.className = 'click-row';
+        tr.onclick = () => { state.selectedDate = iso; state.activeTab = 'protocol'; saveState(); renderAll(); };
+        const col = sc.total >= 85 ? 'var(--ok)' : (sc.total >= 60 ? 'var(--warn)' : 'var(--muted)');
+        tr.innerHTML = `
+          <td class="mono" style="white-space:nowrap;font-weight:600;">${DAY_NAMES[idx]} ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}</td>
+          <td class="muted">${escapeHtml(getDayContext(idx, state.phase, isZjazd))}</td>
+          <td class="mono" style="text-align:center;">${sc.coreDone}/${sc.coreTotal}</td>
+          <td class="mono" style="text-align:center;">${sc.anchorDone}/${sc.anchorTotal}</td>
+          <td class="mono" style="text-align:right;font-weight:700;color:${col}">${sc.total}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('matrixSummary').textContent = `Wygrane tury: ${wins} / 7`;
+    }
+
+    function renderShield() {
+      const grid = document.getElementById('shieldGrid');
+      grid.innerHTML = '';
+      let done = 0, total = 0;
+      SHIELD_GROUPS.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'subcard stack';
+        card.innerHTML = `<div class="stat-label mono" style="text-transform:uppercase;font-weight:700;">${g.title}</div>`;
+        g.items.forEach(item => {
+          total++;
+          const checked = !!state.shield[item.id];
+          if (checked) done++;
+          const row = document.createElement('label');
+          row.style.cssText = 'display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;';
+          row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} style="width:17px;height:17px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;" /><span class="${checked ? 'done-text' : ''}">${escapeHtml(item.text)}</span>`;
+          row.querySelector('input').onchange = (e) => { state.shield[item.id] = e.target.checked; saveState(); renderShield(); };
+          card.appendChild(row);
+        });
+        grid.appendChild(card);
+      });
+      document.getElementById('shieldProgress').textContent = `${done} / ${total}`;
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderTabs();
+      renderProtocol();
+      renderDaily();
+      renderWeekly();
+      renderShield();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); renderTabs(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    });
+    document.getElementById('phaseSelect').onchange = (e) => { state.phase = e.target.value; saveState(); renderAll(); };
+    document.getElementById('prevWeek').onclick = () => { state.weekOffset--; saveState(); renderAll(); };
+    document.getElementById('nextWeek').onclick = () => { state.weekOffset++; saveState(); renderAll(); };
+    document.getElementById('goToday').onclick = () => { state.weekOffset = 0; state.selectedDate = formatISO(new Date()); saveState(); renderAll(); };
+    document.getElementById('toggleZjazd').onchange = (e) => { state.zjazdWeeks[formatISO(getWeekDates(state.weekOffset)[0])] = e.target.checked; saveState(); renderAll(); };
+    document.getElementById('customTaskForm').onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('customTaskInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      getDayRecord(state.selectedDate).custom.push({ id: 'cust_' + Date.now(), label: txt });
+      inp.value = ''; saveState(); renderAll();
+    };
+    document.getElementById('dayAuditNote').oninput = (e) => { getDayRecord(state.selectedDate).note = e.target.value; saveState(); };
+    document.getElementById('btnResetPhaseHours').onclick = () => { delete state.customHours[state.phase]; saveState(); renderWeekly(); };
+    document.getElementById('btnSaveWeight').onclick = () => {
+      const v = parseFloat(document.getElementById('weightInput').value);
+      if (isNaN(v) || v < 45 || v > 120) return;
+      if (!state.weights) state.weights = {};
+      state.weights[state.selectedDate] = Math.round(v * 10) / 10;
+      saveState(); renderProtocol();
+    };
+    document.getElementById('btnPrintProto').onclick = () => window.print();
+
+    document.getElementById('btnExport').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `ksiega-tur-backup-${formatISO(new Date())}.json`; a.click();
+      URL.revokeObjectURL(url);
+    };
+    document.getElementById('inputImport').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const imp = JSON.parse(r.result); if (imp && imp.days) { state = imp; saveState(); renderAll(); } } catch (err) {} };
+      r.readAsText(f);
+    };
+
+    let timerSec = 50 * 60, timerPreset = 50 * 60, timerInt = null;
+    function updateTimer() {
+      document.getElementById('timerDisplay').textContent = `${String(Math.floor(timerSec / 60)).padStart(2,'0')}:${String(timerSec % 60).padStart(2,'0')}`;
+    }
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.onclick = () => { clearInterval(timerInt); timerInt = null; document.getElementById('timerToggle').textContent = 'Start'; timerPreset = parseInt(b.dataset.mins, 10) * 60; timerSec = timerPreset; updateTimer(); };
+    });
+    document.getElementById('timerToggle').onclick = () => {
+      const btn = document.getElementById('timerToggle');
+      if (timerInt) { clearInterval(timerInt); timerInt = null; btn.textContent = 'Wznów'; }
+      else {
+        btn.textContent = 'Pauza';
+        timerInt = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimer(); }
+          else { clearInterval(timerInt); timerInt = null; btn.textContent = 'Koniec'; }
+        }, 1000);
+      }
+    };
+    document.getElementById('timerReset').onclick = () => { clearInterval(timerInt); timerInt = null; timerSec = timerPreset; document.getElementById('timerToggle').textContent = 'Start'; updateTimer(); };
+
+    // Service Worker + Native Install Prompt
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hidden');
+    });
+    document.getElementById('btnInstallPwa').onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
