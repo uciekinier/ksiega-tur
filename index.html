@@ -1,1192 +1,1811 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1117" />
+  <meta id="metaTheme" name="theme-color" content="#141821" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Księga Tur" />
-  <title>Księga Tur — Autokontrola 2027</title>
+  <title>Księga Tur · Twój Plan 2027–2028</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #2c333d;
-      --fg: #e6edf3;
-      --muted: #8b949e;
-      --gold: #d4a359;
-      --gold-ink: #0d1117;
-      --sec: #21262d;
-      --ok: #3fb950;
-      --warn: #d29922;
-      --err: #f85149;
-      --c1: #388bfd;
-      --c2: #d4a359;
-      --c3: #3fb950;
-      --c4: #a371f7;
-      --c5: #f78166;
-      --c6: #6e7681;
-      --radius: 12px;
+      /* Warm Dark Slate — human, soft, premium (not harsh cyberpunk black) */
+      --bg: #141821;
+      --surface: #1c2230;
+      --surface2: #242c3d;
+      --border: #2c3549;
+      --fg: #f3f1eb;
+      --muted: #98a2b8;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+
+      --accent: #e0ad5c;
+      --accent-soft: rgba(224, 173, 92, 0.16);
+      --accent-ink: #1a150b;
+
+      --ksiega: #e0ad5c;
+      --ksiega-soft: rgba(224, 173, 92, 0.15);
+      --stal: #f08a5d;
+      --stal-soft: rgba(240, 138, 93, 0.16);
+      --dzwignia: #60b6f5;
+      --dzwignia-soft: rgba(96, 182, 245, 0.16);
+      --cisza: #56c58b;
+      --cisza-soft: rgba(86, 197, 139, 0.16);
+
+      --ok: #56c58b;
+      --cell-empty: #222a3b;
+      --r: 18px;
     }
+
+    html[data-theme="light"] {
+      /* Warm Paper Light — Things 3 / Notion inspired */
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface2: #eeebe4;
+      --border: #e3dfd6;
+      --fg: #1d222c;
+      --muted: #697282;
+      --shadow: 0 4px 18px rgba(30, 35, 48, 0.06);
+
+      --accent: #b87d24;
+      --accent-soft: rgba(184, 125, 36, 0.12);
+      --accent-ink: #ffffff;
+
+      --ksiega: #b87d24;
+      --ksiega-soft: rgba(184, 125, 36, 0.13);
+      --stal: #d96432;
+      --stal-soft: rgba(217, 100, 50, 0.12);
+      --dzwignia: #227cc2;
+      --dzwignia-soft: rgba(34, 124, 194, 0.12);
+      --cisza: #24915b;
+      --cisza-soft: rgba(36, 145, 91, 0.12);
+
+      --ok: #24915b;
+      --cell-empty: #ebe7de;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
       background: var(--bg); color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 14px; line-height: 1.45;
-      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px; line-height: 1.45;
+      min-height: 100%; overflow-x: hidden;
+      transition: background .2s ease, color .2s ease;
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
-    .wrap {
-      width: 100%;
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 12px 12px calc(78px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-x: hidden;
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .app {
+      width: 100%; max-width: 780px; margin: 0 auto;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 14px;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      min-width: 0;
-      max-width: 100%;
-    }
-    .subcard {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      min-width: 0;
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .stack { display: flex; flex-direction: column; gap: 8px; }
-    @media (min-width: 720px) {
-      .wrap { padding: 18px 20px 28px; }
-      .grid4 { grid-template-columns: repeat(4, 1fr); }
-      .desk2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .desk3 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    @media (min-width: 740px) {
+      .app { padding: 24px 26px 36px; gap: 16px; }
       .bottom-nav { display: none !important; }
-      .desk-tabs { display: flex !important; }
+      .desk-nav { display: flex !important; }
+      .grid2-desk { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     }
-    .desk-tabs { display: none; gap: 6px; flex-wrap: wrap; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
-      color: var(--muted);
+
+    /* TOP HEADER */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; }
-    h1 { margin: 2px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
-    h2 { margin: 0; font-size: 14px; font-weight: 650; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .stat-label { color: var(--muted); font-size: 11px; }
-    .stat-val { font-size: 15px; font-weight: 650; margin-top: 2px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .profile-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .lvl-badge {
+      width: 46px; height: 46px; flex-shrink: 0;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), #c58c36);
+      color: var(--accent-ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(224, 173, 92, 0.25);
+    }
+    .lvl-badge small { font-size: 9px; font-weight: 700; opacity: .82; line-height: 1; }
+    .lvl-badge strong { font-size: 18px; font-weight: 800; line-height: 1.1; }
+    .rank-box { min-width: 0; flex: 1; }
+    .rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .rank-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .xp-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .bar { width: 100%; height: 7px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #f0c980); transition: width .35s ease; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill-streak {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: 99px;
+      background: var(--stal-soft); color: var(--stal);
+      font-size: 13px; font-weight: 700;
+    }
+    .icon-btn {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--fg);
+      width: 36px; height: 36px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 15px; transition: transform .1s;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .desk-nav { display: none; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .dnav-btn {
+      flex: 1; appearance: none; border: 1px solid transparent;
+      background: var(--surface2); color: var(--muted);
+      border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .dnav-btn.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--fg); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-nowrap { display: flex; align-items: center; gap: 8px; }
+
+    /* WEEK STRIP */
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .day-btn {
+      appearance: none; background: var(--surface2); border: 1.5px solid transparent;
+      color: var(--fg); border-radius: 14px; padding: 8px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; transition: all .15s;
+    }
+    .day-btn .dn { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .day-btn .dd { font-size: 14px; font-weight: 700; }
+    .day-btn .ddot { width: 16px; height: 4px; border-radius: 99px; background: var(--border); }
+    .day-btn.today { border-color: var(--accent); }
+    .day-btn.sel { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .day-btn.sel .dn { color: var(--accent-ink); opacity: .75; }
+    .day-btn.sel .ddot { background: rgba(0,0,0,0.22); }
+
+    /* FRIENDLY CONTEXT BANNER */
+    .context-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .mode-chip {
+      font-size: 12px; font-weight: 700; padding: 4px 10px;
+      border-radius: 99px; white-space: nowrap;
+    }
+    .m-sprint   { background: var(--dzwignia-soft); color: var(--dzwignia); }
+    .m-survive  { background: var(--stal-soft);     color: var(--stal); }
+    .m-campaign { background: var(--ksiega-soft);   color: var(--ksiega); }
+    .m-stal     { background: var(--stal-soft);     color: var(--stal); }
+    .m-summer   { background: var(--cisza-soft);    color: var(--cisza); }
+    .m-zjazd    { background: rgba(168, 129, 245, 0.16); color: #a881f5; }
+
+    /* SECTION DIVIDER (RANO / POPOŁUDNIE / WIECZÓR) */
+    .part-head {
+      font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted); padding: 6px 4px 2px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .part-head::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    /* TASKS / HABITS (1-TAP + EDITABLE + LIVE "TERAZ") */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 16px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer; user-select: none;
+      transition: transform .1s, border-color .18s, background .18s;
+    }
+    .task.now-slot {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+    }
+    .now-pill {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: var(--accent); color: var(--accent-ink); letter-spacing: .03em;
+    }
+    .task:active { transform: scale(0.99); }
+    .task.done {
+      border-color: rgba(86, 197, 139, 0.45);
+      background: linear-gradient(90deg, var(--cisza-soft), var(--surface) 65%);
+    }
+    .task.bonus {
+      border: 1.5px dashed var(--stal);
+      background: var(--surface);
+    }
+    .chk {
+      width: 26px; height: 26px; border-radius: 99px; flex-shrink: 0;
+      border: 2px solid var(--border); background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      transition: all .18s;
+    }
+    .task.done .chk { background: var(--ok); border-color: var(--ok); }
+    .task.bonus.done .chk { background: var(--stal); border-color: var(--stal); }
+    .chk svg { width: 14px; height: 14px; stroke: #ffffff; stroke-width: 3; fill: none; opacity: 0; transform: scale(0.6); transition: all .18s; }
+    .task.done .chk svg, .boss.done .chk svg { opacity: 1; transform: scale(1); }
+
+    .t-body { flex: 1; min-width: 0; }
+    .t-title { font-size: 14.5px; font-weight: 600; color: var(--fg); line-height: 1.3; }
+    .task.done .t-title { color: var(--muted); text-decoration: line-through; }
+    .t-meta { display: flex; align-items: center; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
+    .tag { font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 99px; }
+    .a-ksiega   { background: var(--ksiega-soft); color: var(--ksiega); }
+    .a-stal     { background: var(--stal-soft); color: var(--stal); }
+    .a-dzwignia { background: var(--dzwignia-soft); color: var(--dzwignia); }
+    .a-cisza    { background: var(--cisza-soft); color: var(--cisza); }
+    .t-time { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .t-xp { font-size: 12px; color: var(--muted); font-weight: 650; }
+    .task.done .t-xp { color: var(--ok); }
+
+    .t-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .tiny-btn {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--muted);
+      border-radius: 10px; padding: 5px 8px; font-size: 12px; font-weight: 650;
+      cursor: pointer;
+    }
+    .tiny-btn.accent { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
+
+    /* BUTTONS & INPUTS */
     .btn {
       appearance: none; border: 1px solid var(--border);
-      background: var(--sec); color: var(--fg);
-      border-radius: 8px; padding: 8px 11px;
-      font-size: 12px; font-weight: 550; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 36px;
+      background: var(--surface2); color: var(--fg);
+      border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 650;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 650; }
-    .btn-ghost { background: var(--bg); color: var(--muted); }
-    .btn-sm { padding: 5px 9px; min-height: 30px; font-size: 12px; }
-    select, input[type="text"], input[type="number"], textarea {
-      background: var(--bg); color: var(--fg);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 10px; font-size: 13px; width: 100%;
-      font-family: inherit;
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-sm { padding: 6px 11px; min-height: 32px; font-size: 12px; }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      background: var(--surface2); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 14px; width: 100%;
+      font-family: inherit; outline: none;
     }
-    textarea { resize: none; }
-    .divider { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
-    .bar-track {
-      width: 100%; height: 8px; border-radius: 99px;
-      background: var(--bg); border: 1px solid var(--border); overflow: hidden;
+    input:focus, select:focus { border-color: var(--accent); }
+
+    /* WEEKLY STEEL BAR */
+    .pips { display: flex; gap: 6px; }
+    .pip { width: 28px; height: 9px; border-radius: 99px; background: var(--surface2); transition: all .2s; }
+    .pip.on { background: var(--stal); }
+
+    /* TIMER */
+    .timer-card {
+      background: var(--surface); border: 1.5px solid var(--accent);
+      border-radius: var(--r); padding: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .bar-fill { height: 100%; background: var(--gold); transition: width .2s ease; }
-    .stacked-track {
-      width: 100%; height: 16px; border-radius: 8px;
-      background: var(--bg); border: 1px solid var(--border);
-      overflow: hidden; display: flex;
+    .timer-big { font-size: 40px; font-weight: 800; text-align: center; letter-spacing: .03em; }
+
+    /* CHARACTER SCREEN */
+    .hero-card {
+      background: linear-gradient(160deg, var(--accent-soft), var(--surface) 58%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
     }
-    .item-row {
-      display: flex; align-items: flex-start; gap: 11px;
-      padding: 11px 12px; border-radius: 10px;
-      background: var(--bg); border: 1px solid var(--border);
-      cursor: pointer; transition: border-color .15s;
+    .hero-emblem {
+      width: 64px; height: 64px; border-radius: 18px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), #c58c36);
+      color: var(--accent-ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(224, 173, 92, 0.28);
     }
-    .item-row.active-now { border-color: var(--gold); }
-    .item-row input[type="checkbox"] {
-      width: 18px; height: 18px; margin-top: 2px;
-      accent-color: var(--gold); flex-shrink: 0; cursor: pointer;
+    .hero-emblem small { font-size: 10px; font-weight: 700; opacity: .82; }
+    .hero-emblem strong { font-size: 26px; font-weight: 800; line-height: 1.05; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi {
+      background: var(--surface2); border-radius: 14px; padding: 10px 6px; text-align: center;
     }
-    .done-text { text-decoration: line-through; color: var(--muted); }
-    .badge {
-      font-size: 11px; font-weight: 650; padding: 3px 8px;
-      border-radius: 6px; border: 1px solid var(--border);
-      display: inline-flex; align-items: center;
+    .kpi small { display: block; font-size: 11px; color: var(--muted); }
+    .kpi strong { display: block; font-size: 15px; font-weight: 750; margin-top: 2px; }
+
+    /* BOSS / MILESTONE */
+    .boss {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 13px; border-radius: 14px;
+      background: var(--surface2); border: 1px solid transparent; cursor: pointer;
     }
-    .tag {
-      font-size: 10px; padding: 1px 6px; border-radius: 5px;
-      border: 1px solid var(--border); color: var(--muted);
+    .boss.done { border-color: var(--accent); background: var(--accent-soft); }
+    .boss .chk { width: 22px; height: 22px; }
+    .boss.done .chk { background: var(--accent); border-color: var(--accent); }
+    .boss.done .t-title { color: var(--muted); text-decoration: line-through; }
+
+    /* HEATMAP & MATRIX */
+    .heatmap {
+      display: grid; grid-template-rows: repeat(7, 1fr);
+      grid-template-columns: repeat(16, 1fr); grid-auto-flow: column;
+      gap: 4px; width: 100%;
     }
-    .tag-now { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 700; }
-    .day-pill {
-      padding: 8px 4px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; font-size: 11px;
+    .hm-cell {
+      aspect-ratio: 1 / 1; width: 100%; border-radius: 5px;
+      background: var(--cell-empty); cursor: pointer; transition: transform .1s;
     }
-    .day-pill.sel { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 700; }
-    .day-bar { width: 18px; height: 3px; border-radius: 4px; }
-    .timer-num { font-size: 34px; font-weight: 700; text-align: center; padding: 4px 0; letter-spacing: .03em; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 500px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 500; }
-    tr.click-row { cursor: pointer; }
-    tr.click-row:hover { background: var(--bg); }
-    .table-wrap { overflow-x: auto; }
-    input[type="range"] { width: 100%; accent-color: var(--gold); }
-    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--muted); margin-top: 6px; }
-    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: middle; }
-    .install-banner {
-      background: linear-gradient(135deg, rgba(212,163,89,0.16), rgba(22,27,34,0.95));
-      border: 1px solid rgba(212,163,89,0.55);
-      border-radius: var(--radius); padding: 11px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .hm-cell:hover { transform: scale(1.18); }
+    .hm-1 { background: rgba(224, 173, 92, 0.34); }
+    .hm-2 { background: rgba(224, 173, 92, 0.72); }
+    .hm-3 { background: var(--ok); }
+    .hm-today { outline: 2px solid var(--fg); outline-offset: 1px; }
+
+    .matrix-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .matrix-row:last-child { border-bottom: none; }
+    .mdots { display: flex; gap: 4px; }
+    .mdot { width: 11px; height: 11px; border-radius: 4px; background: var(--cell-empty); }
+
+    /* ROADMAP QUARTERS (2027-2028) */
+    .q-card {
+      background: var(--surface2); border-radius: 15px; padding: 13px 14px;
+      border-left: 4px solid var(--accent);
+      display: flex; flex-direction: column; gap: 6px;
     }
+    .q-card.current { border-left-color: var(--ok); background: linear-gradient(90deg, var(--cisza-soft), var(--surface2) 45%); }
+    .q-list { margin: 0; padding-left: 17px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .q-list strong { color: var(--fg); }
+
+    /* MODAL (CUSTOMIZE / EDIT TASK) */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(10, 13, 20, 0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    @media (min-width: 600px) { .modal-bg { align-items: center; } }
+    .modal {
+      width: 100%; max-width: 440px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .dow-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .dow-chip {
+      appearance: none; border: 1px solid var(--border); background: var(--surface2);
+      color: var(--muted); border-radius: 10px; padding: 7px 2px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .dow-chip.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    /* BOTTOM NAV */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      background: rgba(22,27,34,0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .bnav-btn {
-      appearance: none; border: 1px solid transparent;
-      background: transparent; color: var(--muted);
-      border-radius: 9px; padding: 7px 4px;
-      font-size: 11px; font-weight: 600; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      appearance: none; border: none; background: transparent;
+      color: var(--muted); border-radius: 12px; padding: 7px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 650; cursor: pointer;
     }
-    .bnav-btn.active { background: var(--gold); color: var(--gold-ink); }
-    @media print {
-      .bottom-nav, .no-print { display: none !important; }
-      body { background: #fff; color: #111; }
-      .card, .subcard, .item-row { background: #fff; border-color: #bbb; color: #111; }
+    .bnav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .bnav-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      background: var(--surface); border: 1.5px solid var(--accent); color: var(--fg);
+      padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 700;
+      z-index: 95; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      opacity: 0; pointer-events: none; transition: all .22s ease;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="app">
 
-    <!-- PWA INSTALL BANNER (visible when browser supports direct install) -->
-    <div id="installBanner" class="install-banner hidden no-print">
-      <div>
-        <div style="font-size:13px;font-weight:650;">Zainstaluj „Księgę Tur” na ekranie głównym</div>
-        <div class="muted">Pełny ekran bez paska przeglądarki · 100% offline</div>
-      </div>
-      <button id="btnInstallPwa" class="btn btn-gold btn-sm">Zainstaluj</button>
-    </div>
-
-    <!-- TOP COMMAND HEADER -->
-    <header class="card stack">
+    <div id="installBanner" class="card hidden" style="padding:12px 14px;border-color:var(--accent);">
       <div class="row">
         <div>
-          <div class="eyebrow mono"><span class="dot"></span>Księga Tur · v4 Pełny Kalendarz</div>
-          <h1>System Dzienny &amp; Projektor 168h</h1>
+          <div style="font-size:14px;font-weight:700;">Dodaj „Księgę Tur” na ekran główny</div>
+          <div class="muted">Działa na pełnym ekranie i w 100% offline</div>
         </div>
-        <div class="row no-print" style="gap:6px;">
-          <button id="btnExport" class="btn btn-sm">Eksport</button>
-          <label class="btn btn-sm" style="cursor:pointer;">
-            Import
-            <input id="inputImport" type="file" accept="application/json" class="hidden" />
-          </label>
+        <button id="btnInstallPwa" class="btn btn-primary btn-sm">Zainstaluj</button>
+      </div>
+    </div>
+
+    <!-- TOP FRIENDLY BAR -->
+    <header id="topBar" class="topbar">
+      <div id="topCompact" class="top-row">
+        <div class="profile-left">
+          <div class="lvl-badge num">
+            <small>LVL</small>
+            <strong id="hudLvl">1</strong>
+          </div>
+          <div class="rank-box">
+            <div class="rank-head">
+              <span id="hudRank" class="rank-name">Etap I · Kuźnia</span>
+              <span id="hudXp" class="xp-text num">0 / 200 XP</span>
+            </div>
+            <div class="bar"><div id="hudXpBar" class="bar-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="pill-streak num" title="Seria dni">🔥 <span id="hudStreak">0d</span></div>
+          <button id="btnTheme" class="icon-btn" title="Zmień motyw (Jasny / Ciemny)">☀️</button>
         </div>
       </div>
 
-      <div class="grid4">
-        <div class="subcard">
-          <div class="stat-label">Budżet 1560 tyg.</div>
-          <div id="statTurn" class="stat-val mono">—</div>
-        </div>
-        <div class="subcard">
-          <div class="stat-label">Sesja (16.01)</div>
-          <div id="statExamA" class="stat-val mono">—</div>
-        </div>
-        <div class="subcard">
-          <div class="stat-label">Egzamin I (13.05)</div>
-          <div id="statExamB" class="stat-val mono">—</div>
-        </div>
-        <div class="subcard">
-          <div class="stat-label">Bilans tygodnia</div>
-          <div id="statWeekScore" class="stat-val mono">—</div>
-        </div>
-      </div>
-
-      <div class="row divider no-print">
-        <div class="desk-tabs">
-          <button data-tab="protocol" class="tab-btn btn btn-sm">0. Protokół 06:30–23:00</button>
-          <button data-tab="daily" class="tab-btn btn btn-sm">1. Tura dzienna</button>
-          <button data-tab="weekly" class="tab-btn btn btn-sm">2. Projektor 168h</button>
-          <button data-tab="shield" class="tab-btn btn btn-sm">3. Tarcza Zero-Noise</button>
-        </div>
-        <div style="flex:1; min-width:210px; max-width:340px;">
-          <select id="phaseSelect" aria-label="Faza harmonogramu">
-            <option value="A">Faza A · Sprint Zimowy (I 2027 · bez etatu)</option>
-            <option value="B">Faza B · Tryb Przetrwania (II 2027 · etat + 4 kursy)</option>
-            <option value="C">Faza C · Kampania Egzamin I (III–V 2027 · pn–czw)</option>
-          </select>
-        </div>
+      <div class="desk-nav">
+        <button data-tab="today" class="dnav-btn">Dziś</button>
+        <button data-tab="hero" class="dnav-btn">Postać</button>
+        <button data-tab="map" class="dnav-btn">Nawyki</button>
+        <button data-tab="plan" class="dnav-btn">Plan 2027–28</button>
       </div>
     </header>
 
-    <!-- ===================== TAB 0: FLIGHT CHECKLIST 06:30–23:00 ===================== -->
-    <section id="tab-protocol" class="stack">
-      <div class="desk3 stack">
-        <div class="card stack" style="justify-content:space-between;">
-          <div class="row">
-            <div>
-              <h2 id="protoDayTitle">Protokół dnia</h2>
-              <div id="protoDaySub" class="muted" style="margin-top:2px;">—</div>
-            </div>
-            <div class="row" style="gap:6px;">
-              <span id="protoProgressBadge" class="badge mono">0/10</span>
-              <button id="btnPrintProto" class="btn btn-sm no-print">Drukuj A4</button>
-            </div>
-          </div>
-          <div class="row no-print" style="gap:6px;">
-            <button id="protoPrevDay" class="btn btn-ghost btn-sm">← Wczoraj</button>
-            <button id="protoTodayDay" class="btn btn-sm">Dziś</button>
-            <button id="protoNextDay" class="btn btn-ghost btn-sm">Jutro →</button>
-          </div>
-          <div class="bar-track"><div id="protoBar" class="bar-fill" style="width:0%"></div></div>
-        </div>
+    <!-- ==================== TAB 1: DZIŚ ==================== -->
+    <main id="tab-today" class="stack">
 
-        <div class="card stack">
-          <div class="row">
-            <span class="stat-label mono" style="text-transform:uppercase;">Waga rano (cel 76 kg)</span>
-            <span id="weightAvgLabel" class="stat-label mono">śr. 7d: —</span>
-          </div>
-          <div class="row" style="flex-wrap:nowrap;">
-            <input id="weightInput" type="number" step="0.1" min="45" max="120" placeholder="np. 62.5" class="mono" />
-            <button id="btnSaveWeight" class="btn btn-gold btn-sm">Zapisz</button>
-          </div>
-          <div>
-            <div class="row mono" style="font-size:11px; color:var(--muted); margin-bottom:4px;">
-              <span>62 kg</span>
-              <span id="weightCurrentLabel" style="color:var(--fg); font-weight:650;">—</span>
-              <span>77 kg</span>
-            </div>
-            <div class="bar-track" style="height:6px;"><div id="weightBar" class="bar-fill" style="background:var(--ok); width:0%"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card stack">
+      <section class="card" style="padding:12px 14px;gap:10px;">
         <div class="row">
-          <div>
-            <h2>Checklista lotnicza doby (06:30 → 23:00)</h2>
-            <div class="muted">Wstajesz i wykonujesz kolejno — zero porannych decyzji.</div>
+          <div class="row-nowrap">
+            <button id="prevWeek" class="btn btn-ghost btn-sm" style="padding:5px 9px;">←</button>
+            <span id="selectedDateLabel" class="num" style="font-size:14px;font-weight:700;">—</span>
+            <button id="nextWeek" class="btn btn-ghost btn-sm" style="padding:5px 9px;">→</button>
           </div>
-          <span id="protoNowClock" class="muted mono">—</span>
+          <div class="row-nowrap">
+            <button id="btnToday" class="btn btn-sm">Dziś</button>
+            <button id="btnToggleTimer" class="btn btn-sm" style="color:var(--accent);">⏱ Timer</button>
+          </div>
         </div>
-        <div id="protocolSteps" class="stack"></div>
-      </div>
-    </section>
+        <div id="weekGrid" class="week-grid"></div>
+      </section>
 
-    <!-- ===================== TAB 1: DAILY TURN ===================== -->
-    <section id="tab-daily" class="hidden stack">
-      <div class="card stack">
-        <div class="row">
-          <div class="row" style="gap:6px;">
-            <button id="prevWeek" class="btn btn-ghost btn-sm">←</button>
-            <span id="weekLabel" class="mono" style="font-size:12px;">Tydzień</span>
-            <button id="nextWeek" class="btn btn-ghost btn-sm">→</button>
-            <button id="goToday" class="btn btn-sm">Dziś</button>
-          </div>
-          <label class="row" style="gap:7px; cursor:pointer; font-size:12px; color:var(--muted);">
-            <input id="toggleZjazd" type="checkbox" style="width:16px;height:16px;accent-color:var(--gold);" />
-            <span>Weekend = Zjazd</span>
+      <!-- CONTEXT & CUSTOMIZE ROW -->
+      <div class="context-card">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+          <span id="modeChip" class="mode-chip m-sprint">Sprint</span>
+          <span id="modeDesc" class="muted" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;">—</span>
+        </div>
+        <div class="row-nowrap" style="flex-shrink:0;">
+          <label id="zjazdWrap" class="hidden" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;">
+            <input id="chkZjazd" type="checkbox" style="width:15px;height:15px;accent-color:var(--accent);" />
+            <span>Zjazd</span>
           </label>
+          <button id="btnOpenAdd" class="btn btn-primary btn-sm">+ Dodaj</button>
         </div>
-        <div id="dayStrip" class="grid7"></div>
       </div>
 
-      <div class="desk3 stack">
-        <div class="card stack" style="justify-content:space-between;">
-          <div class="row">
-            <div>
-              <h2 id="selectedDayTitle">—</h2>
-              <div id="selectedDayContext" class="muted" style="margin-top:2px;">—</div>
-            </div>
-            <span id="dayVerdictBadge" class="badge mono">—</span>
+      <!-- COLLAPSIBLE TIMER -->
+      <section id="timerDrawer" class="timer-card hidden">
+        <div class="row">
+          <span class="card-title">Skupienie (Blok Głęboki)</span>
+          <div class="row-nowrap">
+            <button data-mins="25" class="preset-btn btn btn-sm">25m</button>
+            <button data-mins="50" class="preset-btn btn btn-sm">50m</button>
+            <button data-mins="90" class="preset-btn btn btn-sm">90m</button>
           </div>
+        </div>
+        <div id="timerDisplay" class="timer-big num">90:00</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button id="timerToggle" class="btn btn-primary">Start</button>
+          <button id="timerReset" class="btn">Reset</button>
+        </div>
+      </section>
+
+      <!-- EDITABLE DAILY TASKS -->
+      <div id="taskList" class="task-list"></div>
+
+      <!-- WEEKLY STEEL QUOTA -->
+      <div class="card" style="padding:12px 14px;gap:6px;">
+        <div class="row">
           <div>
-            <div class="row" style="margin-bottom:6px; font-size:12px;">
-              <span class="muted">Ważony wynik (70% Rdzeń · 30% Zero-Noise)</span>
-              <span id="dayScorePct" class="mono" style="font-weight:700;">0%</span>
-            </div>
-            <div class="bar-track"><div id="dayScoreBar" class="bar-fill" style="width:0%"></div></div>
+            <div style="font-size:13.5px;font-weight:700;color:var(--stal);">Treningi w tym tygodniu: <span id="steelWeekTxt" class="num">0 / 3</span></div>
+            <div class="muted" style="font-size:12px;">Stałe dni: Piątek + Niedziela · 3. dzień dowolny (nie psuje serii)</div>
           </div>
+          <div id="steelPips" class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+        </div>
+      </div>
+
+      <!-- MORNING WEIGHT -->
+      <section class="card" style="padding:13px 14px;gap:9px;">
+        <div class="row">
+          <span style="font-size:14px;font-weight:700;">Waga rano</span>
+          <span id="weightSummary" class="num" style="font-size:13px;font-weight:700;color:var(--stal);">62.0 → 76.0 kg</span>
+        </div>
+        <div class="row-nowrap">
+          <input id="weightInput" type="number" step="0.1" min="45" max="120" placeholder="Wpisz wagę, np. 62.6" class="num" />
+          <button id="btnSaveWeight" class="btn btn-primary btn-sm" style="flex-shrink:0;">Zapisz</button>
+        </div>
+        <div class="bar" style="margin-top:0;"><div id="weightBar" class="bar-fill" style="background:var(--stal);width:0%;"></div></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== TAB 2: POSTAĆ ==================== -->
+    <section id="tab-hero" class="hidden stack">
+
+      <div class="hero-card">
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="hero-emblem num">
+              <small>LVL</small>
+              <strong id="heroLvl">1</strong>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--accent);">Księga i Stal</div>
+              <div id="heroRank" style="font-size:21px;font-weight:800;letter-spacing:-0.02em;">Etap I · Kuźnia</div>
+              <div id="heroXpSub" class="muted num">0 XP łącznie</div>
+            </div>
+          </div>
+          <button id="btnThemeHero" class="icon-btn" title="Zmień motyw">☀️</button>
+        </div>
+        <div class="bar" style="height:8px;margin-top:0;"><div id="heroXpBar" class="bar-fill" style="width:0%;"></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><small>Seria</small><strong id="kpiStreak" class="num" style="color:var(--stal);">0d</strong></div>
+          <div class="kpi"><small>Rekord</small><strong id="kpiBest" class="num">0d</strong></div>
+          <div class="kpi"><small>Wygrane</small><strong id="kpiWins" class="num" style="color:var(--ok);">0</strong></div>
+          <div class="kpi"><small>Waga</small><strong id="kpiWeight" class="num" style="color:var(--accent);">62.0</strong></div>
+        </div>
+      </div>
+
+      <div class="stack grid2-desk">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Twoje 4 filary</span>
+            <span class="muted">Balans postaci</span>
+          </div>
+          <div style="display:flex;justify-content:center;padding:2px 0;">
+            <svg id="radarSvg" width="280" height="196" viewBox="0 0 280 196"></svg>
+          </div>
+          <div id="attrBars" style="display:flex;flex-direction:column;gap:11px;"></div>
         </div>
 
-        <div class="card stack" style="justify-content:space-between;">
-          <div class="row">
-            <span class="stat-label mono" style="text-transform:uppercase;">Blok głęboki</span>
-            <div class="row" style="gap:4px;">
-              <button data-mins="50" class="preset-btn btn btn-ghost btn-sm">50m</button>
-              <button data-mins="90" class="preset-btn btn btn-ghost btn-sm">90m</button>
-            </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Progres masy (62 → 76 kg)</span>
+            <span id="weightDelta" class="num" style="font-size:13px;font-weight:700;color:var(--stal);">+0.0 kg</span>
           </div>
-          <div id="timerDisplay" class="timer-num mono">50:00</div>
-          <div class="grid2">
-            <button id="timerToggle" class="btn btn-gold">Start</button>
-            <button id="timerReset" class="btn btn-ghost">Reset</button>
+          <svg id="weightSvg" width="100%" height="120" viewBox="0 0 320 120" preserveAspectRatio="none" style="display:block;"></svg>
+          <div class="row muted num" style="font-size:12px;">
+            <span>Start: 62.0 kg</span>
+            <span id="weightAvg7">Śr. 7d: —</span>
+            <span>Cel: 76.0 kg</span>
           </div>
         </div>
       </div>
 
-      <div class="desk2 stack">
-        <div class="card stack">
-          <div class="row">
-            <div>
-              <h2>Rdzeń Tury (70%)</h2>
-              <div class="muted">Zadania przesuwające realny wynik</div>
-            </div>
-            <span id="coreCount" class="muted mono">0/0</span>
-          </div>
-          <div id="coreList" class="stack"></div>
-          <form id="customTaskForm" class="row divider" style="flex-wrap:nowrap;">
-            <input id="customTaskInput" type="text" placeholder="Dodaj cel tury na ten dzień..." />
-            <button type="submit" class="btn btn-sm">+ Dodaj</button>
-          </form>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Kamienie milowe 2027–2028</span>
+          <span id="bossCount" class="num" style="font-size:13px;font-weight:700;color:var(--accent);">0/12</span>
         </div>
-
-        <div class="card stack">
-          <div class="row">
-            <div>
-              <h2>Kotwice Zero-Noise (30%)</h2>
-              <div class="muted">Ochrona uwagi, snu i biologii</div>
-            </div>
-            <span id="anchorCount" class="muted mono">0/0</span>
-          </div>
-          <div id="anchorList" class="stack"></div>
-          <div class="divider stack" style="gap:6px;">
-            <label for="dayAuditNote" class="muted">Zamknięcie tury (22:00) — gdzie był opór / wyciek czasu?</label>
-            <textarea id="dayAuditNote" rows="2" placeholder="1–2 konkretne zdania..."></textarea>
-          </div>
-        </div>
+        <div id="bossList" class="task-list"></div>
+        <form id="customBossForm" class="row-nowrap" style="margin-top:4px;">
+          <input id="customBossInput" type="text" placeholder="+ Dodaj własny kamień milowy (+300 XP)..." />
+          <select id="customBossAttr" style="width:120px;flex-shrink:0;">
+            <option value="ksiega">Księga</option>
+            <option value="stal">Stal</option>
+            <option value="dzwignia">Dźwignia</option>
+            <option value="cisza">Cisza</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;">Dodaj</button>
+        </form>
       </div>
+
     </section>
 
-    <!-- ===================== TAB 2: WEEKLY 168H PROJECTOR ===================== -->
-    <section id="tab-weekly" class="hidden stack">
-      <div class="card stack">
-        <div class="row">
-          <div>
-            <h2>Projektor Budżetu Czasu (168 h / tydzień)</h2>
-            <div class="muted">Twardy rachunek wolnych godzin i prognoza pod Egzamin I (13.05)</div>
-          </div>
-          <button id="btnResetPhaseHours" class="btn btn-ghost btn-sm">Domyślne fazy</button>
+    <!-- ==================== TAB 3: NAWYKI / MAPA ==================== -->
+    <section id="tab-map" class="hidden stack">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Mapa dni (16 tygodni)</span>
+          <span class="muted" style="font-size:12px;">Kliknij kratkę → otwórz dzień</span>
         </div>
-
-        <div>
-          <div class="row" style="margin-bottom:6px; font-size:12px;">
-            <span class="muted">Alokacja 168 godzin</span>
-            <span id="freeHoursReadout" class="mono" style="font-weight:650;">—</span>
+        <div id="heatmapGrid" class="heatmap"></div>
+        <div class="row muted" style="font-size:12px;">
+          <span>Start</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span class="hm-cell" style="width:12px;height:12px;cursor:default;"></span>
+            <span class="hm-cell hm-1" style="width:12px;height:12px;cursor:default;"></span>
+            <span class="hm-cell hm-2" style="width:12px;height:12px;cursor:default;"></span>
+            <span class="hm-cell hm-3" style="width:12px;height:12px;cursor:default;"></span>
           </div>
-          <div id="hoursBar" class="stacked-track"></div>
-          <div id="hoursLegend" class="legend"></div>
-        </div>
-
-        <div id="slidersGrid" class="desk2 stack divider"></div>
-
-        <div class="desk2 stack divider">
-          <div class="subcard">
-            <div class="stat-label">Wolny blok strategiczny / tydz.</div>
-            <div id="projWeeklyFree" class="stat-val mono" style="font-size:18px;">—</div>
-            <div id="projSplit" class="mono muted" style="margin-top:6px;">—</div>
-          </div>
-          <div class="subcard">
-            <div class="stat-label">Prognoza Egzamin I (3.03–13.05 przy etacie)</div>
-            <div id="projExamTotal" class="stat-val mono" style="font-size:18px;">—</div>
-            <div id="projExamNote" class="muted" style="margin-top:4px;">Cel: 80–120 h</div>
-          </div>
+          <span>Wygrany dzień</span>
         </div>
       </div>
 
-      <div class="card stack">
-        <div class="row">
-          <div>
-            <h2>Macierz Tygodnia (Pn–Nd)</h2>
-            <div class="muted">Dotknij dowolny dzień, aby przejść do odhaczania</div>
-          </div>
-          <span id="matrixSummary" class="muted mono">—</span>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Twoje filary · Ostatnie 14 dni</span>
+          <span class="muted">Seria</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Dzień</th>
-                <th>Stałe bloki dnia</th>
-                <th style="text-align:center;">Rdzeń</th>
-                <th style="text-align:center;">Zero-Noise</th>
-                <th style="text-align:right;">Wynik</th>
-              </tr>
-            </thead>
-            <tbody id="weekMatrixBody"></tbody>
-          </table>
-        </div>
+        <div id="habitMatrix"></div>
       </div>
+
+      <div class="card" style="gap:10px;">
+        <div class="card-head">
+          <span class="card-title">Twoje własne nawyki stałe</span>
+          <button id="btnAddRule" class="btn btn-sm">+ Nowy nawyk</button>
+        </div>
+        <div id="customRulesList" class="stack" style="gap:8px;"></div>
+      </div>
+
     </section>
 
-    <!-- ===================== TAB 3: ZERO-NOISE SHIELD ===================== -->
-    <section id="tab-shield" class="hidden stack">
-      <div class="card stack">
-        <div class="row">
-          <div>
-            <h2>Tarcza Zero-Noise — Bariery systemowe</h2>
-            <div class="muted">Ustaw raz, zamiast codziennie walczyć siłą woli o 22:30.</div>
-          </div>
-          <span id="shieldProgress" class="badge mono">0/0</span>
+    <!-- ==================== TAB 4: PLAN 2027-2028 ==================== -->
+    <section id="tab-plan" class="hidden stack">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Pełna oś 2027 → 2028 (do wejścia w aplikację)</span>
+          <span class="muted">18 miesięcy</span>
         </div>
-        <div id="shieldGrid" class="desk2 stack divider"></div>
+        <div id="roadmapList" class="stack" style="gap:10px;"></div>
       </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Najbliższe twarde daty</span>
+          <span class="muted">Odliczanie</span>
+        </div>
+        <div id="upcomingList" class="stack" style="gap:8px;"></div>
+      </div>
+
+      <div class="card" style="gap:12px;">
+        <div class="card-head">
+          <span class="card-title">Ustawienia harmonogramu &amp; kopia</span>
+          <span class="muted">100% lokalnie</span>
+        </div>
+        <div class="row" style="flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-size:13.5px;font-weight:650;">Data startu pełnego etatu</div>
+            <div class="muted" style="font-size:12px;">Od tego dnia pn–pt przechodzi w tryb etatu (i chroni Cię w dni kursów).</div>
+          </div>
+          <input id="workStartInput" type="date" style="width:160px;flex-shrink:0;" class="num" />
+        </div>
+        <div class="row" style="border-top:1px solid var(--border);padding-top:10px;">
+          <span class="muted">Kopia zapasowa JSON</span>
+          <div class="row-nowrap">
+            <button id="btnExport" class="btn btn-sm">Eksport</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Import
+              <input id="inputImport" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="bottom-nav no-print" aria-label="Nawigacja">
-    <button data-tab="protocol" class="bnav-btn"><span>06:30</span><span>Protokół</span></button>
-    <button data-tab="daily" class="bnav-btn"><span>P&amp;L</span><span>Tura</span></button>
-    <button data-tab="weekly" class="bnav-btn"><span>168h</span><span>Tydzień</span></button>
-    <button data-tab="shield" class="bnav-btn"><span>0-Szum</span><span>Tarcza</span></button>
+  <!-- MODAL: ADD / EDIT TASK OR RECURRING HABIT -->
+  <div id="taskModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row">
+        <span id="modalTitle" class="card-title">Dodaj lub dostosuj zadanie</span>
+        <button id="btnCloseModal" class="icon-btn" style="width:32px;height:32px;">×</button>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:4px;">Co chcesz zrobić?</div>
+        <input id="mText" type="text" placeholder="np. Powtórka zadań z podatków / Angielski 30m" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Godzina (np. 08:00–09:30)</div>
+          <input id="mTime" type="text" placeholder="np. 18:00–19:00" />
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Pora dnia</div>
+          <select id="mPart">
+            <option value="rano">Rano</option>
+            <option value="dzien">Popołudnie</option>
+            <option value="wieczor">Wieczór</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:4px;">Filar (XP)</div>
+        <select id="mAttr">
+          <option value="ksiega">Księga (nauka / praca)</option>
+          <option value="stal">Stal (ciało / trening / posiłki)</option>
+          <option value="dzwignia">Dźwignia (system / C1)</option>
+          <option value="cisza">Cisza (sen / bez szumu)</option>
+        </select>
+      </div>
+      <div id="mScopeBox">
+        <div class="muted" style="margin-bottom:6px;">Kiedy ma się pojawiać?</div>
+        <select id="mScope">
+          <option value="day">Tylko w ten dzień</option>
+          <option value="days">Wybrane dni tygodnia (stały nawyk)</option>
+        </select>
+        <div id="mDowWrap" class="dow-picker hidden" style="margin-top:8px;">
+          <button type="button" data-dow="0" class="dow-chip on">Pn</button>
+          <button type="button" data-dow="1" class="dow-chip on">Wt</button>
+          <button type="button" data-dow="2" class="dow-chip on">Śr</button>
+          <button type="button" data-dow="3" class="dow-chip on">Cz</button>
+          <button type="button" data-dow="4" class="dow-chip on">Pt</button>
+          <button type="button" data-dow="5" class="dow-chip">Sb</button>
+          <button type="button" data-dow="6" class="dow-chip">Nd</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:4px;">
+        <button id="btnDeleteModal" type="button" class="btn btn-ghost btn-sm hidden" style="color:var(--stal);">Usuń z dnia</button>
+        <div class="row-nowrap" style="margin-left:auto;">
+          <button id="btnCancelModal" type="button" class="btn btn-sm">Anuluj</button>
+          <button id="btnSaveModal" type="button" class="btn btn-primary btn-sm">Zapisz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV (4 FRIENDLY TABS) -->
+  <nav class="bottom-nav" aria-label="Nawigacja">
+    <button data-tab="today" class="bnav-btn">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Dziś</span>
+    </button>
+    <button data-tab="hero" class="bnav-btn">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Postać</span>
+    </button>
+    <button data-tab="map" class="bnav-btn">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Nawyki</span>
+    </button>
+    <button data-tab="plan" class="bnav-btn">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Plan</span>
+    </button>
   </nav>
 
+  <div id="toast" class="toast"></div>
+
   <script>
-    const STORAGE_KEY = 'ksiega_tur_2027_v1';
-    const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
+    const STORAGE_KEY = 'ksiega_tur_v6';
+    const PREV_KEYS = ['ksiega_tur_v5', 'ksiega_tur_2027_v1'];
+    const DAY_SHORT = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
     const DAY_FULL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 
-    // Exact official course & exam dates (anonymized labels for public hosting)
-    // type: 'rach' = kurs stacjonarny rachunkowość, 'pod_doch' = kurs online podatki dochodowe,
-    //       'pod_vat' = kurs online VAT, 'exam_kurs' = egzamin kursu stacjonarnie,
-    //       'zjazd' = zjazd zaliczeniowy, 'exam_main' = egzamin główny 13.05
-    const EXACT_CALENDAR = {
-      // Styczeń 2027 (01.01–10.01 brak kursów! 05.01 i 07.01 też WOLNE!)
-      '2027-01-02': { type: 'gate', time: '09:00–11:30', title: 'FALA CV #1 — wysyłka 25–30 maili do biur/kancelarii' },
-      '2027-01-04': { type: 'gate', time: '12:00–14:00', title: 'FALA CV #2 — kolejne 20 biur + status przepisania ocen' },
-      '2027-01-09': { type: 'zjazd', time: '08:30–15:45', title: 'Zjazd (sobota): 8:30 Matma · 11:00 Rach. · 13:30 Prawo' },
-      '2027-01-10': { type: 'zjazd', time: '11:00–15:45', title: 'Zjazd (niedziela): 11:00 Zarz. (przepisanie) · 13:30 Mikro' },
-      '2027-01-11': { type: 'rach', time: '17:00–20:30', title: 'Kurs stacj. · Rachunkowość (17:00–20:30, wyjście ~16:15)' },
-      '2027-01-12': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15) + zgłoszenie Egz. I' },
-      '2027-01-13': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
-      '2027-01-14': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15) · sen 22:30!' },
-      '2027-01-15': { type: 'gate', time: '11:00–13:00', title: 'Opcjonalny warsztat (11:00–13:00) + lekki przegląd wzorów do 17:00' },
-      '2027-01-16': { type: 'zjazd', time: '08:30–15:45', title: 'ZALICZENIE KOŃCOWE · Matematyka (8:30–10:45) + powtórka Mikro' },
-      '2027-01-17': { type: 'zjazd', time: '11:00–15:00', title: 'ZALICZENIE · Mikroekonomia (11:00–13:15) — koniec zjazdów!' },
-      '2027-01-18': { type: 'rach', time: '17:00–20:30', title: 'Kurs stacj. · Rachunkowość (17:00–20:30, wyjście ~16:15)' },
-      '2027-01-19': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
-      '2027-01-20': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
-      '2027-01-21': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
-      '2027-01-25': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
-      '2027-01-26': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
-      '2027-01-27': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15, wyjście ~16:15)' },
-      '2027-01-28': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
-      '2027-01-31': { type: 'zjazd', time: '09:00–13:00', title: 'EGZAMIN · Podstawy zarządzania (niedziela)' },
-      // Luty 2027 (01–07.02 ferie — brak kursów! Po 16.02 wt/czw wolne!)
-      '2027-02-06': { type: 'zjazd', time: '10:00–11:30', title: 'EGZAMIN · Rachunkowość (10:00–11:30, test)' },
-      '2027-02-08': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-02-09': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT (17:00–20:15)' },
-      '2027-02-10': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-02-11': { type: 'pod_doch', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe (17:00–20:15)' },
-      '2027-02-15': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-02-16': { type: 'pod_vat', time: '17:00–20:15', title: 'Kurs online · Podatek VAT — OSTATNIE ZAJĘCIA (17:00–20:15)' },
-      '2027-02-17': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-02-22': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-02-24': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      // Marzec 2027 (02.03 egzamin podatki stacj.; po 17.03 brak zajęć rachunkowości!)
-      '2027-03-01': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-03-02': { type: 'exam_kurs', time: '17:00–18:30', title: 'EGZAMIN STACJONARNY · Kurs Podatki (17:00–18:30)' },
-      '2027-03-03': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-03-08': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-03-10': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-03-15': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość (17:00–20:15)' },
-      '2027-03-17': { type: 'rach', time: '17:00–20:15', title: 'Kurs stacj. · Rachunkowość — OSTATNIE ZAJĘCIA (17:00–20:15)' },
-      // Kwiecień & Maj 2027
-      '2027-04-05': { type: 'exam_kurs', time: '17:00–18:30', title: 'EGZAMIN STACJONARNY · Kurs Rachunkowość (17:00–18:30)' },
-      '2027-04-22': { type: 'gate', time: '18:00–20:00', title: 'BRAMKA DECYZYJNA · Test próbny >=60% → opłata za Egzamin I (13.05)' },
-      '2027-05-13': { type: 'exam_main', time: '09:00–14:00', title: 'EGZAMIN GŁÓWNY #1 (13.05.2027 — CIT/PIT)' }
+    const ATTRS = {
+      ksiega:   { name: 'Księga',   cls: 'a-ksiega',   varCol: 'var(--ksiega)',   desc: 'Nauka, kursy, egzaminy, praca' },
+      stal:     { name: 'Stal',     cls: 'a-stal',     varCol: 'var(--stal)',     desc: 'Ciało, trening, masa' },
+      dzwignia: { name: 'Dźwignia', cls: 'a-dzwignia', varCol: 'var(--dzwignia)', desc: 'System, język C1, projekty' },
+      cisza:    { name: 'Cisza',    cls: 'a-cisza',    varCol: 'var(--cisza)',    desc: 'Sen 23:00, zero szumu' }
     };
 
-    function getExactEvent(iso) { return EXACT_CALENDAR[iso] || null; }
+    // Full 2027–2028 anonymized milestone ladder (through audit traineeship entry in Sep 2028!)
+    const DEFAULT_BOSSES = [
+      { id: 'b_sesja1',  title: 'Sesja zimowa zdana (16–17.01.2027)',          attr: 'ksiega',   xp: 300 },
+      { id: 'b_job',     title: 'Start rocznej praktyki w księgowości (II 27)', attr: 'ksiega',   xp: 400 },
+      { id: 'b_kurs1',   title: 'Kurs podatkowy zdany (02.03.2027)',            attr: 'ksiega',   xp: 250 },
+      { id: 'b_kurs2',   title: 'Kurs rachunkowości zdany (05.04.2027)',        attr: 'ksiega',   xp: 250 },
+      { id: 'b_e1',      title: 'Egzamin Główny #1 · Podatki II (13.05.2027)',  attr: 'ksiega',   xp: 500 },
+      { id: 'b_sesja2',  title: 'Sesja letnia i 1. rok zamknięte (VI 2027)',    attr: 'ksiega',   xp: 300 },
+      { id: 'b_e23',     title: 'Egzaminy #2 i #3 · Teoria + Ekonomia (IX 27)', attr: 'ksiega',   xp: 600 },
+      { id: 'b_w68',     title: 'Waga 68 kg osiągnięta',                        attr: 'stal',     xp: 300 },
+      { id: 'b_w74',     title: 'Waga 74 kg osiągnięta (jesień 2027)',          attr: 'stal',     xp: 500 },
+      { id: 'b_sys',     title: 'System v2 zwalidowany na surowych danych',     attr: 'dzwignia', xp: 400 },
+      { id: 'b_e45',     title: 'Egzaminy #4 i #5 · VAT + Finanse (I poł. 28)', attr: 'ksiega',   xp: 600 },
+      { id: 'b_app',     title: 'Start 2-letniej aplikacji audytorskiej (IX 28)', attr: 'ksiega', xp: 800 }
+    ];
 
-    const PHASE_DEFAULTS = {
-      A: {
-        hours: { sleep: 52.5, work: 0, courses: 14.5, gym: 11, usWindow: 2.5, logistics: 10 },
-        splitLabel: (free) => [
-          `• Sesja (do 17.01) / Egzamin I + CV: ${(free * 0.60).toFixed(1)} h`,
-          `• System + strategia: ${(free * 0.25).toFixed(1)} h`,
-          `• Język C1 / bufor: ${(free * 0.15).toFixed(1)} h`
-        ]
-      },
-      B: {
-        hours: { sleep: 52.5, work: 46, courses: 14.5, gym: 10, usWindow: 2.5, logistics: 10 },
-        splitLabel: (free) => [
-          `• Studia + baza pod Egzamin I (weekendy): ${(free * 0.65).toFixed(1)} h`,
-          `• System (utrzymanie): ${(free * 0.20).toFixed(1)} h`,
-          `• Regeneracja / bufor: ${(free * 0.15).toFixed(1)} h`
-        ]
-      },
-      C: {
-        hours: { sleep: 52.5, work: 45, courses: 4, gym: 10, usWindow: 2.5, logistics: 10 },
-        splitLabel: (free) => [
-          `• Egzamin I (materiał główny): ${(free * 0.70).toFixed(1)} h`,
-          `• Studia + C1: ${(free * 0.20).toFixed(1)} h`,
-          `• System (1h weekend): ${(free * 0.10).toFixed(1)} h`
-        ]
-      }
-    };
-
-    const SHIELD_GROUPS = [
+    const ROADMAP = [
       {
-        title: '1. Komputer (Windows)',
-        items: [
-          { id: 'sh_games', text: 'Gry i launchery (Steam/Epic/Riot) usunięte + wylogowane hasła' },
-          { id: 'sh_blocker', text: 'Cold Turkey Blocker lub NextDNS na bloki nauki i po 22:00' },
-          { id: 'sh_profile', text: 'Profil przeglądarki „Kuźnia”: zero SM + wtyczka Unhook (bez feedu YouTube)' },
-          { id: 'sh_onetab', text: 'Zasada 1 okna — wykresy/platforma zamknięte poza 21:30–22:00' }
+        id: 'Q1_27', period: 'Q1 2027 · Styczeń – Marzec', label: 'Start & Fundament',
+        activeRange: ['2027-01-01', '2027-03-31'],
+        bullets: [
+          '<strong>Styczeń:</strong> Zaliczenia zimowe (16–17.01), Fala CV od 04.01, formalne zgłoszenie na ścieżkę egzaminacyjną.',
+          '<strong>Luty:</strong> Start etatu i rocznej praktyki na pełnych księgach; tryb oszczędzania sił w dni kursów (do 20:15).',
+          '<strong>Marzec:</strong> Egzamin kursu podatkowego (02.03), koniec zajęć rachunkowości (17.03), ważne spotkanie branżowe.'
         ]
       },
       {
-        title: '2. Telefon (Android)',
-        items: [
-          { id: 'sh_gray', text: 'Skala szarości (czarno-biały ekran) od 21:00 lub 24/7' },
-          { id: 'sh_charger', text: 'Ładowarka 3 metry od łóżka (telefon nie śpi przy głowie)' },
-          { id: 'sh_home', text: 'Czysty ekran główny: max 4 narzędzia, zero ikon social media' },
-          { id: 'sh_notifs', text: 'Wyłączone powiadomienia poza połączeniami, bankiem i alertami' }
+        id: 'Q2_27', period: 'Q2 2027 · Kwiecień – Czerwiec', label: 'Egzamin #1 & Sesja',
+        activeRange: ['2027-04-01', '2027-06-30'],
+        bullets: [
+          '<strong>Kwiecień:</strong> Egzamin kursu rachunkowości (05.04), wolne wieczory pn–czw → 80–120 h arkuszy; 22.04 test próbny ≥60%.',
+          '<strong>Maj:</strong> <strong>13.05.2027 — Egzamin Główny #1 (Podatki cz. II: CIT/PIT)</strong>.',
+          '<strong>Czerwiec:</strong> 07–27.06 Sesja letnia i zamknięcie 1. roku bez poprawek (zero innych egzaminów w czerwcu).'
         ]
       },
       {
-        title: '3. Dopamina & Anty-relaps',
-        items: [
-          { id: 'sh_market', text: 'Rynek oglądany WYŁĄCZNIE 21:30–22:00 (żeby nie zastąpił gier)' },
-          { id: 'sh_desk', text: 'Reset biurka o 22:15: otwarty 1 konkretny materiał na jutro rano' },
-          { id: 'sh_replacement', text: 'Gotowy plan B na nudę (siłownia / spacer / książka / 1 zadanie)' },
-          { id: 'sh_sleep', text: 'Hard-stop ekranów 22:40 → sen 23:00–06:30' }
+        id: 'Q3_27', period: 'Q3 2027 · Lipiec – Wrzesień', label: 'Złote Okno · Egzaminy #2 i #3',
+        activeRange: ['2027-07-01', '2027-09-30'],
+        bullets: [
+          '<strong>Lipiec – Sierpień:</strong> Zero uczelni i zero kursów — najlepszy bilans czasu w roku! 1,5h/dzień pod <strong>Teorię + Ekonomię</strong> (zdawalność 72–90%), 3× siłownia, C1 i rozwój Systemu.',
+          '<strong>Wrzesień:</strong> <strong>Egzaminy Główne #2 i #3</strong> → osiągnięcie progu 2–3 zdanych egzaminów i otwarcie kontaktów w audycie.'
+        ]
+      },
+      {
+        id: 'Q4_27', period: 'Q4 2027 · Październik – Grudzień', label: 'Nowa Liga · Rok 2',
+        activeRange: ['2027-10-01', '2027-12-31'],
+        bullets: [
+          '<strong>Październik:</strong> Start 2. roku z zupełnie innej pozycji (praca + 2–3 egzaminy + forma ~74 kg + wolne wieczory).',
+          '<strong>Listopad – Grudzień:</strong> Przygotowanie do <strong>Podatków cz. I (VAT z praktyki!)</strong> i <strong>Finansów</strong>; domykanie 11. miesiąca praktyki.'
+        ]
+      },
+      {
+        id: 'H1_28', period: '2028 · Styczeń – Wrzesień', label: 'Próg 5/10 & Aplikacja',
+        activeRange: ['2028-01-01', '2028-12-31'],
+        bullets: [
+          '<strong>I połowa 2028:</strong> Zamknięcie rocznej praktyki księgowej + <strong>Egzaminy #4 i #5 (VAT + Finanse)</strong> → masz 5/10 (w tym Teorię!).',
+          '<strong>Wrzesień 2028:</strong> Wejście na <strong>2-letnią aplikację w firmie audytorskiej</strong> (jesienny nabór), dalsze egzaminy 6–10 w latach 2029–2030 i wpis ok. 2031–2032.'
         ]
       }
     ];
 
-    function formatISO(d) {
+    // Exact official 2027 calendar + key 2027-2028 gates (100% anonymized)
+    const EXACT_CALENDAR = {
+      '2027-01-04': { type: 'gate',          time: '08:15',       title: 'Fala CV #1 — start pierwszego tygodnia roboczego', major: true },
+      '2027-01-09': { type: 'zjazd',         time: '08:30–15:45', title: 'Zjazd (sobota): Matma · Rachunkowość · Prawo', major: false },
+      '2027-01-10': { type: 'zjazd',         time: '11:00–15:45', title: 'Zjazd (niedziela): Zarządzanie · Mikro', major: false },
+      '2027-01-11': { type: 'course_stacj',  time: '17:00–20:30', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-01-12': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe', major: false },
+      '2027-01-13': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-01-14': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe', major: false },
+      '2027-01-16': { type: 'zjazd',         time: '08:30–10:45', title: 'Zaliczenie końcowe · Matematyka', major: true },
+      '2027-01-17': { type: 'zjazd',         time: '11:00–13:15', title: 'Zaliczenie · Mikroekonomia', major: true },
+      '2027-01-18': { type: 'course_stacj',  time: '17:00–20:30', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-01-19': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatek VAT', major: false },
+      '2027-01-20': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-01-21': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe', major: false },
+      '2027-01-25': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-01-26': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatek VAT', major: false },
+      '2027-01-27': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-01-28': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe', major: false },
+      '2027-01-31': { type: 'zjazd',         time: '09:00–13:00', title: 'Egzamin · Podstawy zarządzania', major: true },
+      '2027-02-06': { type: 'zjazd',         time: '10:00–11:30', title: 'Egzamin · Rachunkowość (test)', major: true },
+      '2027-02-08': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-02-09': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatek VAT', major: false },
+      '2027-02-10': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-02-11': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · Podatki dochodowe', major: false },
+      '2027-02-15': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-02-16': { type: 'course_online', time: '17:00–20:15', title: 'Kurs online · VAT (ostatnie zajęcia)', major: true },
+      '2027-02-17': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-02-22': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-02-24': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-03-01': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-03-02': { type: 'exam_kurs',     time: '17:00–18:30', title: 'Egzamin stacjonarny · Kurs Podatki', major: true },
+      '2027-03-03': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-03-08': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-03-10': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-03-15': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość', major: false },
+      '2027-03-17': { type: 'course_stacj',  time: '17:00–20:15', title: 'Kurs stacjonarny · Rachunkowość (ostatnie)', major: true },
+      '2027-04-05': { type: 'exam_kurs',     time: '17:00–18:30', title: 'Egzamin stacjonarny · Kurs Rachunkowość', major: true },
+      '2027-04-22': { type: 'gate',          time: '18:00',       title: 'Bramka: test próbny ≥60% przed Egzaminem #1', major: true },
+      '2027-05-13': { type: 'exam_main',     time: '09:00–14:00', title: 'Egzamin Główny #1 · Podatki cz. II (CIT/PIT)', major: true },
+      '2027-06-07': { type: 'gate',          time: '07–27.06',    title: 'Start sesji letniej · zamknięcie 1. roku', major: true },
+      '2027-09-05': { type: 'exam_main',     time: 'IX 2027',     title: 'Egzaminy #2 i #3 · Teoria + Ekonomia (okno IX)', major: true },
+      '2027-10-01': { type: 'gate',          time: 'X 2027',      title: 'Start 2. roku · nowa liga (2–3 egzaminy + forma)', major: true }
+    };
+
+    const RANKS = [
+      { minLvl: 1,  title: 'Etap I · Kuźnia' },
+      { minLvl: 4,  title: 'Etap II · Czeladnik' },
+      { minLvl: 8,  title: 'Etap III · Rzemieślnik' },
+      { minLvl: 14, title: 'Etap IV · Kupiec' },
+      { minLvl: 22, title: 'Etap V · Strateg' },
+      { minLvl: 32, title: 'Etap VI · Patrycjusz' },
+      { minLvl: 45, title: 'Etap VII · Suweren' }
+    ];
+
+    function fmtISO(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-    function parseISO(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
+    function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
     function getMonday(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       const day = d.getDay();
       d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
       return d;
     }
-    function getWeekDates(offset) {
-      const base = getMonday(new Date());
-      base.setDate(base.getDate() + offset * 7);
-      return Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(base);
-        d.setDate(base.getDate() + i);
-        return d;
-      });
-    }
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (!p.theme) p.theme = 'dark';
+          if (!p.workStart) p.workStart = '2027-02-01';
+          if (!p.zjazdWeeks) p.zjazdWeeks = {};
+          if (!p.customRules) p.customRules = [];
+          return p;
+        }
       } catch (e) {}
-      return {
-        phase: 'A', activeTab: 'protocol', weekOffset: 0,
-        selectedDate: formatISO(new Date()), zjazdWeeks: {},
-        days: {}, weights: {}, customHours: {}, shield: { sh_games: true }
+      const init = {
+        theme: 'dark',
+        tab: 'today',
+        selectedDate: fmtISO(new Date()),
+        weekOffset: 0,
+        workStart: '2027-02-01',
+        zjazdWeeks: {},
+        customRules: [], // { id, title, time, attr, days: [0..6], xp }
+        days: {},        // iso -> { done:{}, overrides:{id:{title,time,attr}}, hidden:{id:true}, custom:[{id,title,time,attr,xp}] }
+        weights: {},
+        bosses: {},
+        customBosses: []
       };
+      // Migrate weights & bosses cleanly from v5/v4
+      for (const k of PREV_KEYS) {
+        try {
+          const old = JSON.parse(localStorage.getItem(k) || 'null');
+          if (old) {
+            if (old.weights) init.weights = { ...old.weights, ...init.weights };
+            if (old.bosses) init.bosses = { ...old.bosses, ...init.bosses };
+            if (old.workStart) init.workStart = old.workStart;
+          }
+        } catch (e) {}
+      }
+      return init;
     }
+
     let state = loadState();
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
-    function getDayRecord(iso) {
-      if (!state.days[iso]) state.days[iso] = { checked: {}, proto: {}, custom: [], note: '' };
-      if (!state.days[iso].proto) state.days[iso].proto = {};
-      return state.days[iso];
+    function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function getDay(iso) {
+      if (!state.days[iso]) state.days[iso] = { done: {}, overrides: {}, hidden: {}, custom: [] };
+      const d = state.days[iso];
+      if (!d.done) d.done = {};
+      if (!d.overrides) d.overrides = {};
+      if (!d.hidden) d.hidden = {};
+      if (!d.custom) d.custom = [];
+      return d;
     }
 
-    function getDayContext(dayIdx, phase, isZjazd, iso) {
-      const ev = iso ? getExactEvent(iso) : null;
-      const isWeekend = dayIdx >= 5;
-      const realZjazd = isZjazd || (ev && ev.type === 'zjazd');
-      if (ev && ev.type === 'exam_main') return 'DZIEŃ EGZAMINU GŁÓWNEGO #1 — pełne skupienie i spokój';
-      if (ev && ev.type === 'exam_kurs') return `${phase === 'A' ? 'Dzień wolny' : 'Etat'} + ${ev.title}`;
-      if (isWeekend) {
-        if (realZjazd) return ev ? ev.title : (dayIdx === 5 ? 'Zjazd (sobota)' : 'Zjazd (niedziela) + siłownia 1.5h');
-        return dayIdx === 5 ? 'Wolna sobota — bloki nauki + System' : 'Wolna niedziela — nauka + siłownia 1.5h + 1h System + 18:30 Admin';
-      }
-      if (dayIdx === 4) return (phase === 'A' ? 'Wolny dzień (nauka)' : 'Etat') + ' + Siłownia 17:00–18:30';
-      if (ev) return (phase === 'A' ? 'Wolny dzień (nauka) + ' : 'Etat + ') + ev.title;
-      // Weekday Mon-Thu with NO scheduled course on exact calendar!
-      if (phase === 'A') return 'Wolny dzień BEZ kursu wieczorem — pełny komfort na naukę, regenerację lub 3. trening';
-      if (phase === 'B') return 'Etat + WOLNY WIECZÓR (brak kursu w harmonogramie!) → baza pod Egzamin I / regeneracja';
-      return 'Etat + WOLNY WIECZÓR → 90–120 min Egzamin I (testy bez notatek)';
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      const isLight = state.theme === 'light';
+      document.getElementById('metaTheme').setAttribute('content', isLight ? '#f5f3ee' : '#141821');
+      const icon = isLight ? '🌙' : '☀️';
+      document.getElementById('btnTheme').textContent = icon;
+      document.getElementById('btnThemeHero').textContent = icon;
     }
 
-    function getDefaultTasks(dayIdx, phase, isZjazd, iso) {
-      const ev = iso ? getExactEvent(iso) : null;
-      const isWeekday = dayIdx < 5;
-      const realZjazd = isZjazd || (ev && ev.type === 'zjazd');
-      const core = [];
-      if (isWeekday) {
-        if (phase === 'A') {
-          core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): Sesja / rachunkowość / po 17.01 Egzamin I' });
-          core.push({ id: 'c_deep2', label: 'Blok #2 (90 min): zadania bez notatek / aplikacje zawodowe' });
-        } else {
-          core.push({ id: 'c_work', label: 'Praca na etacie — 100% egzekucji' });
-          core.push({ id: 'c_food', label: '4 posiłki / pudełka pod masę (62 → 77 kg)' });
-        }
-        if (dayIdx === 4) core.push({ id: 'c_gym', label: 'Siłownia piątkowa (17:00–18:30) + progres ciężaru' });
-        else if (ev) core.push({ id: 'c_course', label: ev.title });
-        else core.push({ id: 'c_evefree', label: phase === 'A' ? 'Wolny wieczór (brak kursu): powtórka 60 min / gotowanie / oddech' : 'Wolny wieczór (brak kursu): 90 min Egzamin I (testy bez notatek)' });
-      } else if (dayIdx === 5) {
-        if (realZjazd) {
-          core.push({ id: 'c_zjazd', label: ev ? ev.title : 'Zjazd (sobota)' });
-          core.push({ id: 'c_rev', label: '45 min powtórki + kalorie pod masę' });
-        } else {
-          core.push({ id: 'c_deep1', label: 'Blok #1 (90 min): zaliczenia / Egzamin I' });
-          core.push({ id: 'c_deep2', label: 'Blok #2 (60–90 min): System / C1' });
-          core.push({ id: 'c_food', label: '4 posiłki + 130g+ białka' });
-        }
-      } else {
-        core.push({ id: 'c_deep1', label: realZjazd ? (ev ? ev.title : 'Zjazd (niedziela)') : 'Blok nauki (90 min) + 18:30 Godzina Admin' });
-        core.push({ id: 'c_gym', label: 'Siłownia niedzielna (~1.5h) — progres ciężaru' });
-        core.push({ id: 'c_arch', label: 'System — 1h audyt danych + gotowanie pudełek' });
-      }
-      const anchors = [
-        { id: 'a_nogames', label: 'Zero gier i zero scrollowania feedów (0 min)' },
-        { id: 'a_us', label: isWeekday ? 'Rynek / System WYŁĄCZNIE 21:30–22:00' : 'Zero wykresów poza 1h weekendową' },
-        { id: 'a_phone', label: 'Telefon w szarości / 3m od łóżka przed 22:45' },
-        { id: 'a_sleep', label: 'Sen 23:00–06:30 (min. 7h regeneracji)' }
-      ];
-      return { core, anchors };
-    }
+    // ADAPTIVE 2027-2028 DAY BLUEPRINT (respects Jan free, Feb survival, Mar-May Exam #1, Jun summer session, Jul-Aug Golden Window, Oct+ Year 2!)
+    function getBaseBlueprint(iso) {
+      const d = parseISO(iso);
+      const dow = (d.getDay() + 6) % 7; // 0=Pn .. 6=Nd
+      const isWeekday = dow < 5, isFri = dow === 4, isSun = dow === 6;
+      const weekKey = fmtISO(getMonday(d));
+      const ev = EXACT_CALENDAR[iso] || null;
+      const hasWork = isWeekday && iso >= (state.workStart || '2027-02-01');
+      const hasCourse = ev && (ev.type === 'course_stacj' || ev.type === 'course_online' || ev.type === 'exam_kurs');
+      const isZjazd = (!isWeekday) && (!!state.zjazdWeeks[weekKey] || (ev && ev.type === 'zjazd'));
+      const isJuneSession = iso >= '2027-06-01' && iso <= '2027-06-27';
+      const isGoldenSummer = iso >= '2027-06-28' && iso <= '2027-09-15';
+      const isAutumn27 = iso > '2027-09-15';
 
-    function getProtocolSteps(dayIdx, phase, isZjazd, iso) {
-      const ev = iso ? getExactEvent(iso) : null;
-      const isWeekday = dayIdx < 5;
-      const isFri = dayIdx === 4;
-      const realZjazd = isZjazd || (ev && ev.type === 'zjazd');
-      const hasStacjEvening = ev && (ev.type === 'rach' || ev.type === 'exam_kurs');
-      const hasOnlineEvening = ev && (ev.type === 'pod_doch' || ev.type === 'pod_vat');
-      const steps = [];
+      let studyTarget = 'Sesja / Egzamin #1';
+      if (iso >= '2027-01-18' && iso <= '2027-05-13') studyTarget = 'Egzamin #1 (Podatki II)';
+      else if (isJuneSession) studyTarget = 'Sesja letnia (1. rok)';
+      else if (isGoldenSummer) studyTarget = 'Teoria + Ekonomia (IX)';
+      else if (isAutumn27) studyTarget = 'Podatki I (VAT) + Finanse';
 
-      if (isWeekday && phase === 'A') {
-        steps.push({ id: 'p_wake', start: 6.5, end: 7.5, time: '06:30–07:30', tag: 'PORANEK + #1', title: 'Pobudka, mycie, zęby, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna + D3)', detail: 'Pełna godzina na higienę, światło dzienne i paliwo. Zero telefonu przez pierwsze 90 min.' });
-        steps.push({ id: 'p_b1', start: 7.5, end: 9.0, time: '07:30–09:00', tag: 'RDZEŃ #1', title: 'Najcięższy blok nauki (90 min, 1 okno — testy bez notatek)', detail: 'Do 17.01 sesja; po 17.01 baza pod Egzamin I. Potem 20 min przerwy BEZ telefonu.' });
-        steps.push({ id: 'p_b2', start: 9.33, end: 10.83, time: '09:20–10:50', tag: 'RDZEŃ #2', title: 'Drugi blok głęboki (90 min): zadania, korekta błędów / CV', detail: 'Po tym bloku najważniejsza robota intelektualna dnia jest już zrobiona.' });
-        steps.push({ id: 'p_m2', start: 10.83, end: 11.75, time: '10:50–11:45', tag: 'POSIŁEK #2', title: 'Pełny Posiłek #2 (~750 kcal, białko) + zmywanie / krótki oddech', detail: 'Spokojne jedzenie bez ekranu, chwila odpoczynku dla głowy.' });
-        steps.push({ id: 'p_b3', start: 11.75, end: 13.25, time: '11:45–13:15', tag: 'BLOK #3', title: 'Lżejszy blok (60–90 min): System / język C1 / sprawy bieżące', detail: 'Ostatnia kawa najpóźniej o 14:00.' });
-        steps.push({ id: 'p_life', start: 13.25, end: 16.25, time: '13:15–16:15', tag: 'ŻYCIE + #3', title: hasStacjEvening ? 'Logistyka, gotowanie, Posiłek #3 (~750 kcal) + WYJŚCIE ~16:15 na kurs' : 'Logistyka, zakupy/gotowanie pudełek, Posiłek #3 (~750 kcal) + odpoczynek', detail: hasStacjEvening ? 'Dziś kurs stacjonarny — wyjdź z zapasem ok. 16:15.' : 'Realne 3h buforu na normalne życie i jedzenie.' });
-      } else if (isWeekday) {
-        steps.push({ id: 'p_wake', start: 6.5, end: 7.2, time: '06:30–07:10', tag: 'PORANEK + #1', title: 'Pobudka, mycie twarzy/zębów, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna)', detail: 'Prysznic i spakowane 2 pudełka są gotowe z wieczora → sprawne wyjście ok. 07:10.' });
-        steps.push({ id: 'p_work', start: 8.0, end: 16.0, time: '08:00–16:00', tag: 'ETAT + #2/#3', title: 'Praca na etacie + zjedzone 2 pudełka (Posiłek #2 ok. 11:30, #3 ok. 15:00)', detail: 'Zero wykresów w pracy; ostatnia kawa najpóźniej o 14:00.' });
-        steps.push({ id: 'p_comm', start: 16.0, end: 17.0, time: '16:00–17:00', tag: 'PRZEJAZD', title: hasStacjEvening ? 'Przejazd prosto na kurs stacjonarny (start 17:00)' : 'Powrót do domu + 15 min odświeżenia i resetu', detail: 'Przejście między rolami bez scrollowania telefonu.' });
-      } else if (realZjazd) {
-        steps.push({ id: 'p_wake', start: 6.5, end: 7.5, time: '06:30–07:30', tag: 'PORANEK + #1', title: 'Pobudka, mycie, ubranie, waga + Posiłek #1 + spakowane 2 pudełka na zjazd', detail: 'Stałe paliwo nawet w dzień zjazdu.' });
-        steps.push({ id: 'p_zjazd', start: 8.0, end: 18.0, time: '08:00–18:00', tag: 'ZJAZD + #2/#3', title: (ev ? ev.title : 'Zjazd') + ' + pudełka w przerwach' + (dayIdx === 6 ? ' → siłownia 1.5h po zjeździe' : ''), detail: 'W przerwach odpoczynek oczu zamiast bezmyślnego telefonu.' });
-      } else {
-        steps.push({ id: 'p_wake', start: 7.0, end: 8.0, time: '07:00–08:00', tag: 'PORANEK + #1', title: 'Pobudka, mycie, ubranie, waga + Posiłek #1 (szejk 750 kcal + kreatyna + D3)', detail: 'Spokojny start bez telefonu.' });
-        steps.push({ id: 'p_wk1', start: 8.0, end: 11.3, time: '08:00–11:15', tag: 'WEEKEND #1', title: '2×90 min twardej nauki przed południem (z 15 min przerwą)', detail: 'Active recall pod sesję / Egzamin I.' });
-        steps.push({ id: 'p_m2', start: 11.3, end: 12.5, time: '11:15–12:30', tag: 'POSIŁEK #2', title: 'Pełny Posiłek #2 (~750 kcal) + porządek / oddech', detail: 'Krótki spacer lub reset bez gier.' });
-        steps.push({ id: 'p_wk2', start: 12.5, end: 19.5, time: '12:30–19:30', tag: 'STAL / DOM + #3', title: dayIdx === 6 ? 'Siłownia 1.5h + Posiłek #3 + gotowanie pudełek + 1h System + 18:30 Godzina Admin' : 'Posiłek #3 + 60 min C1/System + zakupy/regeneracja bez gier', detail: 'W niedzielę o 20:00 15-min audyt tygodnia.' });
+      const items = [];
+      let mode = { badge: 'Sprint', cls: 'm-sprint', desc: 'Wolny dzień na kluczowe bloki' };
+
+      if (ev && ev.type === 'exam_main') {
+        mode = { badge: 'Dzień Egzaminu', cls: 'm-campaign', desc: ev.title };
+        items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 8.5,  title: 'Pobudka, śniadanie, spokojny start', time: '06:30–08:00', attr: 'stal', xp: 20 });
+        items.push({ id: 'h_core1', part: 'rano',    startH: 8.5,  endH: 14.5, title: ev.title, time: ev.time, attr: 'ksiega', xp: 100 });
+        items.push({ id: 'h_fuel',  part: 'dzien',   startH: 14.5, endH: 20.0, title: 'Pełny obiad i odpoczynek po egzaminie', time: '14:30', attr: 'stal', xp: 25 });
+        items.push({ id: 'h_sleep', part: 'wieczor', startH: 21.5, endH: 24.0, title: 'Prysznic, kolacja i sen 23:00', time: '22:00–23:00', attr: 'cisza', xp: 30 });
+        return { mode, items, bonusSteel: false, isWeekend: !isWeekday, ev };
       }
 
       if (isWeekday) {
+        if (hasWork && hasCourse) {
+          mode = { badge: 'Tryb Osłony', cls: 'm-survive', desc: `Etat + ${ev.title} (zero nauki po 21:00)` };
+          items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 7.3,  title: 'Start dnia + Posiłek #1 + pudełka', time: '06:30–07:10', attr: 'stal', xp: 20 });
+          items.push({ id: 'h_core1', part: 'dzien',   startH: 8.0,  endH: 16.5, title: 'Praca na etacie + Posiłki #2 i #3 (pudełka)', time: '08:00–16:00', attr: 'ksiega', xp: 55 });
+          items.push({ id: 'h_core2', part: 'wieczor', startH: 16.5, endH: 20.75,title: ev.title, time: ev.time, attr: 'ksiega', xp: 45 });
+          items.push({ id: 'h_fuel',  part: 'wieczor', startH: 20.75,endH: 21.5, title: 'Kolacja (Posiłek #4) — domknięcie kalorii', time: '20:45–21:30', attr: 'stal', xp: 20 });
+          items.push({ id: 'h_quiet', part: 'wieczor', startH: 21.5, endH: 22.15,title: 'Okno US (jedyny czas na rynek) · 0 gier i feedów', time: '21:30–22:00', attr: 'cisza', xp: 30 });
+          items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.15,endH: 24.0, title: 'Prysznic, pudełka na jutro → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+          return { mode, items, bonusSteel: false, isWeekend: false, ev };
+        }
+
         if (isFri) {
-          steps.push({ id: 'p_eve', start: 17.0, end: 19.5, time: '17:00–19:30', tag: 'STAL + #3/#4', title: 'Siłownia piątkowa (~1.5h) + prysznic/powrót + posiłek potreningowy', detail: 'Zapisz progres ciężaru; wykład piątkowy nagrany.' });
-        } else if (ev && ev.type === 'exam_kurs') {
-          steps.push({ id: 'p_eve', start: 17.0, end: 19.2, time: ev.time, tag: 'EGZAMIN', title: ev.title, detail: 'Egzamin stacjonarny — bądź 15 min wcześniej.' });
-        } else if (hasStacjEvening) {
-          steps.push({ id: 'p_eve', start: 17.0, end: 21.0, time: ev.time, tag: 'KURS STACJ.', title: ev.title + ' (powrót ~21:00)', detail: 'Zjedz przekąskę w przerwie; po 21:00 nie planuj już nauki.' });
-        } else if (hasOnlineEvening) {
-          steps.push({ id: 'p_eve', start: 17.0, end: 20.5, time: ev.time, tag: 'KURS ONLINE', title: ev.title, detail: 'Po zajęciach 5-punktowa notatka i krótki reset oczu.' });
+          mode = { badge: 'Piątek · Stal', cls: 'm-stal', desc: hasWork ? 'Etat + stała siłownia 17:00' : 'Bloki dzienne + stała siłownia 17:00' };
+          items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 7.5,  title: 'Start dnia, higiena, waga + Posiłek #1', time: '06:30–07:20', attr: 'stal', xp: 15 });
+          if (hasWork) {
+            items.push({ id: 'h_core1', part: 'dzien', startH: 8.0,  endH: 16.5, title: 'Praca na etacie + Posiłki #2 i #3', time: '08:00–16:00', attr: 'ksiega', xp: 50 });
+          } else {
+            items.push({ id: 'h_core1', part: 'rano',  startH: 7.5,  endH: 9.2,  title: `Blok Głęboki #1 · ${studyTarget}`, time: '07:30–09:00', attr: 'ksiega', xp: 45, hasTimer: true });
+            items.push({ id: 'h_core2', part: 'rano',  startH: 9.2,  endH: 11.2, title: 'Blok #2 · Zadania / CV + Posiłek #2', time: '09:20–11:30', attr: 'ksiega', xp: 35, hasTimer: true });
+            items.push({ id: 'h_fuel',  part: 'dzien', startH: 12.0, endH: 16.5, title: 'Posiłek #3 + logistyka / chwila oddechu', time: '13:30–16:30', attr: 'stal', xp: 20 });
+          }
+          items.push({ id: 'h_stal',  part: 'wieczor', startH: 16.8, endH: 19.5, title: 'Siłownia piątkowa + posiłek potreningowy', time: '17:00–19:00', attr: 'stal', xp: 45 });
+          items.push({ id: 'h_quiet', part: 'wieczor', startH: 21.5, endH: 22.15,title: 'Okno US · 0 gier i feedów', time: '21:30–22:00', attr: 'cisza', xp: 30 });
+          items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.15,endH: 24.0, title: 'Prysznic, kolacja #4 → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+          return { mode, items, bonusSteel: false, isWeekend: false, ev };
+        }
+
+        if (hasWork && !hasCourse) {
+          mode = isGoldenSummer
+            ? { badge: 'Złote Okno', cls: 'm-summer', desc: 'Zero uczelni i kursów → szlif IX + forma + C1' }
+            : { badge: 'Kampania', cls: 'm-campaign', desc: `Etat + wolny wieczór → 90m (${studyTarget})` };
+          items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 7.3,  title: 'Start dnia + Posiłek #1 + pudełka', time: '06:30–07:10', attr: 'stal', xp: 15 });
+          items.push({ id: 'h_core1', part: 'dzien',   startH: 8.0,  endH: 16.5, title: 'Praca na etacie + Posiłki #2 i #3 (pudełka)', time: '08:00–16:00', attr: 'ksiega', xp: 45 });
+          items.push({ id: 'h_core2', part: 'wieczor', startH: 17.2, endH: 19.2, title: `Wieczorny blok 90m · ${studyTarget}`, time: '17:30–19:00', attr: 'ksiega', xp: 50, hasTimer: true });
+          if (isGoldenSummer) items.push({ id: 'h_lever', part: 'wieczor', startH: 19.2, endH: 20.5, title: 'Język C1 / System (30–45 min)', time: '19:30–20:15', attr: 'dzwignia', xp: 30 });
+          items.push({ id: 'h_fuel',  part: 'wieczor', startH: 20.5, endH: 21.5, title: 'Kolacja (Posiłek #4) — domknięcie masy', time: '20:30–21:15', attr: 'stal', xp: 20 });
+          items.push({ id: 'h_quiet', part: 'wieczor', startH: 21.5, endH: 22.15,title: 'Okno US · 0 gier i feedów', time: '21:30–22:00', attr: 'cisza', xp: 30 });
+          items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.15,endH: 24.0, title: 'Prysznic, pudełka na jutro → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+          return { mode, items, bonusSteel: true, isWeekend: false, ev };
+        }
+
+        // Pre-work weekday (January)
+        if (hasCourse) {
+          mode = { badge: 'Sprint + Kurs', cls: 'm-campaign', desc: `${ev.time} · ${ev.title}` };
+          items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 7.5,  title: 'Start dnia, higiena, waga + Posiłek #1 (0 telefonu)', time: '06:30–07:30', attr: 'stal', xp: 15 });
+          items.push({ id: 'h_core1', part: 'rano',    startH: 7.5,  endH: 9.2,  title: `Blok Głęboki #1 · ${studyTarget}`, time: '07:30–09:00', attr: 'ksiega', xp: 45, hasTimer: true });
+          items.push({ id: 'h_lever', part: 'rano',    startH: 9.3,  endH: 11.5, title: 'Dźwignia (System / CV / C1) + Posiłek #2', time: '09:30–11:30', attr: 'dzwignia', xp: 30 });
+          items.push({ id: 'h_fuel',  part: 'dzien',   startH: 13.0, endH: 16.3, title: 'Obiad (Posiłek #3), zakupy / wyjście na kurs', time: '13:30–16:15', attr: 'stal', xp: 20 });
+          items.push({ id: 'h_core2', part: 'wieczor', startH: 16.5, endH: 20.8, title: ev.title, time: ev.time, attr: 'ksiega', xp: 45 });
+          items.push({ id: 'h_quiet', part: 'wieczor', startH: 21.0, endH: 22.15,title: 'Kolacja #4 + Okno US · 0 gier i feedów', time: '21:00–22:00', attr: 'cisza', xp: 30 });
+          items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.15,endH: 24.0, title: 'Prysznic, reset biurka → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+          return { mode, items, bonusSteel: true, isWeekend: false, ev };
         } else {
-          // Exact calendar confirms NO course today!
-          steps.push({ id: 'p_eve', start: 17.0, end: 20.0, time: '17:00–19:30', tag: 'WOLNY WIECZÓR', title: phase === 'A' ? 'BRAK KURSU DZIŚ — dodatkowy blok / 3. trening siłowy / spokojny wieczór' : 'BRAK KURSU DZIŚ → 90–120 min Egzamin I (testy bez notatek)', detail: 'Harmonogram potwierdza wolny wieczór — wykorzystaj go świadomie bez marnowania na ekran.' });
+          mode = { badge: 'Sprint', cls: 'm-sprint', desc: ev ? `${ev.time} · ${ev.title}` : 'Wolny dzień bez kursu — pełny ciąg' };
+          items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 7.5,  title: 'Start dnia, higiena, waga + Posiłek #1 (0 telefonu)', time: '06:30–07:30', attr: 'stal', xp: 15 });
+          items.push({ id: 'h_core1', part: 'rano',    startH: 7.5,  endH: 9.2,  title: `Blok Głęboki #1 · ${studyTarget}`, time: '07:30–09:00', attr: 'ksiega', xp: 45, hasTimer: true });
+          items.push({ id: 'h_core2', part: 'rano',    startH: 9.3,  endH: 11.3, title: ev ? ev.title : 'Blok Głęboki #2 · Zadania / CV + Posiłek #2', time: ev ? ev.time : '09:20–11:15', attr: 'ksiega', xp: 40, hasTimer: true });
+          items.push({ id: 'h_lever', part: 'dzien',   startH: 11.8, endH: 13.5, title: 'Dźwignia · System / Język C1', time: '12:00–13:30', attr: 'dzwignia', xp: 30 });
+          items.push({ id: 'h_fuel',  part: 'dzien',   startH: 13.5, endH: 17.0, title: 'Obiad (Posiłek #3) + gotowanie / sprawy własne', time: '13:30–16:30', attr: 'stal', xp: 20 });
+          items.push({ id: 'h_quiet', part: 'wieczor', startH: 20.5, endH: 22.15,title: 'Kolacja #4 + Okno US · 0 gier i feedów', time: '20:45–22:00', attr: 'cisza', xp: 30 });
+          items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.15,endH: 24.0, title: 'Prysznic, reset biurka → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+          return { mode, items, bonusSteel: true, isWeekend: false, ev };
         }
       }
 
-      if (ev && ev.type === 'gate') {
-        steps.splice(1, 0, { id: 'p_gate', start: 9.0, end: 13.0, time: ev.time, tag: 'BRAMKA', title: ev.title, detail: 'Kluczowy kamień milowy z Twojego planu 2027.' });
-      }
-      steps.push({ id: 'p_din', start: 21.0, end: 21.5, time: '21:00–21:30', tag: 'POSIŁEK #4', title: 'Kolacja (białko + lekkie węgle ~700 kcal) — domknięcie bilansu dnia', detail: 'Bez ciężkiego smażenia tuż przed snem.' });
-      steps.push({ id: 'p_us', start: 21.5, end: 22.05, time: '21:30–22:00', tag: 'OKNO US', title: isWeekday ? 'Jedyne okno na rynek / System (30 min — końcówka sesji US)' : 'Wykresy wyłączone (weekend)', detail: 'O 22:00 twardo zamykasz platformę bez względu na wynik.' });
-      steps.push({ id: 'p_close', start: 22.05, end: 22.9, time: '22:05–22:50', tag: 'HIGIENA + RESET', title: 'Prysznic, zęby, cera + naszykowane ubrania/pudełka + 2-min bilans + telefon 3m od łóżka', detail: 'Ciepły prysznic ułatwia zaśnięcie i oszczędza 15 min rano.' });
-      steps.push({ id: 'p_sleep', start: 22.9, end: 24.0, time: '23:00', tag: 'SEN', title: 'Światła zgaszone — twardy sen 23:00–06:30 (7.5h)', detail: 'Fundament masy (62 → 77 kg), cery i pamięci.' });
-      return steps;
-    }
-
-    function calcDayScore(iso, dayIdx, weekKey) {
-      const isZjazd = !!state.zjazdWeeks[weekKey];
-      const def = getDefaultTasks(dayIdx, state.phase, isZjazd, iso);
-      const rec = getDayRecord(iso);
-      const allCore = [...def.core, ...rec.custom];
-      const coreDone = allCore.filter(t => rec.checked[t.id]).length;
-      const anchorDone = def.anchors.filter(t => rec.checked[t.id]).length;
-      const corePct = allCore.length ? (coreDone / allCore.length) : 0;
-      const anchorPct = def.anchors.length ? (anchorDone / def.anchors.length) : 0;
-      return {
-        total: Math.round((corePct * 0.70 + anchorPct * 0.30) * 100),
-        coreDone, coreTotal: allCore.length, anchorDone, anchorTotal: def.anchors.length
-      };
-    }
-
-    function renderHeaderStats() {
-      const now = new Date();
-      const weeksPassed = Math.max(1, Math.floor((now - new Date(2026, 11, 17)) / (7 * 86400000)) + 1);
-      document.getElementById('statTurn').textContent = `Tura ${weeksPassed} / 1560`;
-      const examADays = Math.ceil((new Date(2027, 0, 16) - now) / 86400000);
-      document.getElementById('statExamA').textContent = examADays > 0 ? `${examADays} dni` : (examADays >= -2 ? 'TRWA' : 'OK');
-      const examBDays = Math.ceil((new Date(2027, 4, 13) - now) / 86400000);
-      document.getElementById('statExamB').textContent = examBDays > 0 ? `${examBDays} dni` : 'TERMIN';
-
-      const weekDates = getWeekDates(state.weekOffset);
-      const weekKey = formatISO(weekDates[0]);
-      let wins = 0, sum = 0;
-      weekDates.forEach((d, i) => {
-        const sc = calcDayScore(formatISO(d), i, weekKey);
-        if (sc.total >= 80) wins++;
-        sum += sc.total;
-      });
-      document.getElementById('statWeekScore').textContent = `${wins}/7 · ${Math.round(sum / 7)}%`;
-    }
-
-    function renderTabs() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const a = btn.dataset.tab === state.activeTab;
-        btn.className = 'tab-btn btn btn-sm ' + (a ? 'btn-gold' : 'btn-ghost');
-      });
-      document.querySelectorAll('.bnav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
-      });
-      ['protocol', 'daily', 'weekly', 'shield'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', state.activeTab !== t);
-      });
-      document.getElementById('phaseSelect').value = state.phase;
-    }
-
-    function renderProtocol() {
-      const weekDates = getWeekDates(state.weekOffset);
-      const weekKey = formatISO(weekDates[0]);
-      const isZjazd = !!state.zjazdWeeks[weekKey];
-      const weekISOs = weekDates.map(formatISO);
-      if (!weekISOs.includes(state.selectedDate)) {
-        const todayISO = formatISO(new Date());
-        state.selectedDate = weekISOs.includes(todayISO) ? todayISO : weekISOs[0];
-      }
-      const selIdx = weekISOs.indexOf(state.selectedDate);
-      const selDateObj = parseISO(state.selectedDate);
-      const steps = getProtocolSteps(selIdx, state.phase, isZjazd, state.selectedDate);
-      const rec = getDayRecord(state.selectedDate);
-
-      const now = new Date();
-      const nowH = now.getHours() + now.getMinutes() / 60;
-      const isToday = state.selectedDate === formatISO(now);
-      document.getElementById('protoNowClock').textContent = `Teraz: ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      document.getElementById('protoDayTitle').textContent = `${DAY_FULL[selIdx]}, ${String(selDateObj.getDate()).padStart(2,'0')}.${String(selDateObj.getMonth()+1).padStart(2,'0')}.${selDateObj.getFullYear()}`;
-      document.getElementById('protoDaySub').textContent = getDayContext(selIdx, state.phase, isZjazd, state.selectedDate);
-
-      const done = steps.filter(s => rec.proto[s.id]).length;
-      document.getElementById('protoProgressBadge').textContent = `${done}/${steps.length}`;
-      document.getElementById('protoBar').style.width = `${Math.round((done / steps.length) * 100)}%`;
-
-      const container = document.getElementById('protocolSteps');
-      container.innerHTML = '';
-      steps.forEach(st => {
-        const checked = !!rec.proto[st.id];
-        const isCurrent = isToday && !checked && nowH >= st.start && nowH < st.end;
-        const row = document.createElement('label');
-        row.className = 'item-row' + (isCurrent ? ' active-now' : '');
-        row.innerHTML = `
-          <input type="checkbox" ${checked ? 'checked' : ''} />
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-              <span class="mono" style="font-size:12px; font-weight:700; color:var(--gold);">${st.time}</span>
-              <span class="tag mono">${st.tag}</span>
-              ${isCurrent ? '<span class="tag tag-now mono">TERAZ</span>' : ''}
-            </div>
-            <div class="${checked ? 'done-text' : ''}" style="font-size:13px; font-weight:550; margin-top:3px;">${escapeHtml(st.title)}</div>
-            <div class="muted" style="margin-top:2px;">${escapeHtml(st.detail)}</div>
-          </div>
-        `;
-        row.querySelector('input').onchange = (e) => {
-          rec.proto[st.id] = e.target.checked;
-          saveState();
-          renderProtocol();
-        };
-        container.appendChild(row);
-      });
-
-      if (!state.weights) state.weights = {};
-      const wInp = document.getElementById('weightInput');
-      if (document.activeElement !== wInp) wInp.value = state.weights[state.selectedDate] ?? '';
-      const entries = Object.entries(state.weights).sort((a, b) => a[0].localeCompare(b[0]));
-      const latestW = entries.length ? entries[entries.length - 1][1] : 62.0;
-      const last7 = entries.slice(-7).map(e => e[1]);
-      const avg7 = last7.length ? (last7.reduce((a, b) => a + b, 0) / last7.length).toFixed(1) : '62.0';
-      document.getElementById('weightAvgLabel').textContent = `śr. 7d: ${avg7} kg`;
-      document.getElementById('weightCurrentLabel').textContent = `${Number(latestW).toFixed(1)} kg`;
-      document.getElementById('weightBar').style.width = `${Math.max(0, Math.min(100, ((latestW - 62) / 15) * 100))}%`;
-    }
-
-    function renderDaily() {
-      const weekDates = getWeekDates(state.weekOffset);
-      const weekKey = formatISO(weekDates[0]);
-      const isZjazd = !!state.zjazdWeeks[weekKey];
-      document.getElementById('toggleZjazd').checked = isZjazd;
-
-      const d0 = weekDates[0], d6 = weekDates[6];
-      document.getElementById('weekLabel').textContent =
-        `${String(d0.getDate()).padStart(2,'0')}.${String(d0.getMonth()+1).padStart(2,'0')} – ${String(d6.getDate()).padStart(2,'0')}.${String(d6.getMonth()+1).padStart(2,'0')}.${d6.getFullYear()}`;
-
-      const weekISOs = weekDates.map(formatISO);
-      if (!weekISOs.includes(state.selectedDate)) {
-        const todayISO = formatISO(new Date());
-        state.selectedDate = weekISOs.includes(todayISO) ? todayISO : weekISOs[0];
+      // WEEKEND
+      if (isZjazd) {
+        mode = { badge: 'Zjazd', cls: 'm-zjazd', desc: ev ? `${ev.time} · ${ev.title}` : (isSun ? 'Zjazd (niedziela) + siłownia' : 'Zjazd (sobota)') };
+        items.push({ id: 'h_wake',  part: 'rano',    startH: 6.5,  endH: 7.8,  title: 'Start dnia + Posiłek #1 + 2 pudełka w plecak', time: '06:30–07:30', attr: 'stal', xp: 15 });
+        items.push({ id: 'h_core1', part: 'dzien',   startH: 8.0,  endH: 16.5, title: ev ? ev.title : (isSun ? 'Zjazd (niedziela) + pudełka w przerwach' : 'Zjazd (sobota) + pudełka w przerwach'), time: ev ? ev.time : '08:30–16:00', attr: 'ksiega', xp: 60 });
+        if (isSun) items.push({ id: 'h_stal', part: 'wieczor', startH: 16.5, endH: 19.0, title: 'Siłownia niedzielna (~1.5h)', time: '17:00–18:30', attr: 'stal', xp: 45 });
+        items.push({ id: 'h_fuel',  part: 'wieczor', startH: 19.5, endH: 21.5, title: 'Kolacja #4 + gotowanie / luz bez gier', time: '20:00–21:30', attr: 'stal', xp: 20 });
+        items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.0, endH: 24.0, title: 'Prysznic, przygotowanie tygodnia → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+        return { mode, items, bonusSteel: !isSun, isWeekend: true, ev };
       }
 
-      const dayStrip = document.getElementById('dayStrip');
-      dayStrip.innerHTML = '';
-      const todayISO = formatISO(new Date());
+      if (isSun) {
+        mode = { badge: 'Niedziela · Stal', cls: 'm-stal', desc: 'Nauka rano + siłownia + 1h System + pudełka' };
+        items.push({ id: 'h_wake',  part: 'rano',    startH: 7.0,  endH: 8.2,  title: 'Spokojny start, waga + Posiłek #1', time: '07:00–08:00', attr: 'stal', xp: 15 });
+        items.push({ id: 'h_core1', part: 'rano',    startH: 8.2,  endH: 11.0, title: `Blok 90m (${studyTarget}) + Posiłek #2`, time: '08:30–11:00', attr: 'ksiega', xp: 45, hasTimer: true });
+        items.push({ id: 'h_stal',  part: 'dzien',   startH: 12.0, endH: 15.0, title: 'Siłownia niedzielna (~1.5h) + Obiad #3', time: '12:30–15:00', attr: 'stal', xp: 45 });
+        items.push({ id: 'h_lever', part: 'dzien',   startH: 15.5, endH: 18.5, title: '1h System + gotowanie pudełek + plan tygodnia', time: '16:00–18:30', attr: 'dzwignia', xp: 35 });
+        items.push({ id: 'h_quiet', part: 'wieczor', startH: 19.5, endH: 22.0, title: 'Kolacja #4 + regeneracja bez gier i feedów', time: '20:00–22:00', attr: 'cisza', xp: 25 });
+        items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.1, endH: 24.0, title: 'Prysznic, ciuchy na poniedziałek → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+        return { mode, items, bonusSteel: false, isWeekend: true, ev };
+      }
+
+      mode = { badge: 'Wolna Sobota', cls: 'm-sprint', desc: `Mocne przedpołudnie (${studyTarget}) + oddech` };
+      items.push({ id: 'h_wake',  part: 'rano',    startH: 7.0,  endH: 8.2,  title: 'Start dnia, waga + Posiłek #1', time: '07:00–08:00', attr: 'stal', xp: 15 });
+      items.push({ id: 'h_core1', part: 'rano',    startH: 8.2,  endH: 10.2, title: `Blok #1 (90m · ${studyTarget})`, time: '08:30–10:00', attr: 'ksiega', xp: 45, hasTimer: true });
+      items.push({ id: 'h_core2', part: 'rano',    startH: 10.2, endH: 12.5, title: 'Blok #2 (90m · powtórka) + Posiłek #2', time: '10:20–12:30', attr: 'ksiega', xp: 40, hasTimer: true });
+      items.push({ id: 'h_lever', part: 'dzien',   startH: 13.0, endH: 16.5, title: 'Dźwignia (System / C1) + Obiad #3', time: '13:30–16:00', attr: 'dzwignia', xp: 30 });
+      items.push({ id: 'h_quiet', part: 'wieczor', startH: 19.5, endH: 22.0, title: 'Kolacja #4 + wolny wieczór bez gier', time: '20:00–22:00', attr: 'cisza', xp: 25 });
+      items.push({ id: 'h_sleep', part: 'wieczor', startH: 22.1, endH: 24.0, title: 'Prysznic → Sen 23:00', time: '22:15–23:00', attr: 'cisza', xp: 25 });
+      return { mode, items, bonusSteel: true, isWeekend: true, ev };
+    }
+
+    // Merge base blueprint + user recurring rules + per-day edits/hidden/custom
+    function getResolvedDay(iso) {
+      const bp = getBaseBlueprint(iso);
+      const rec = state.days[iso] || { done: {}, overrides: {}, hidden: {}, custom: [] };
+      const dow = (parseISO(iso).getDay() + 6) % 7;
+
+      const resolved = [];
+      bp.items.forEach(it => {
+        if (rec.hidden && rec.hidden[it.id]) return;
+        const ov = (rec.overrides && rec.overrides[it.id]) || {};
+        resolved.push({ ...it, ...ov, source: 'base' });
+      });
+      (state.customRules || []).forEach(r => {
+        if (r.days && r.days.includes(dow) && !(rec.hidden && rec.hidden[r.id])) {
+          const ov = (rec.overrides && rec.overrides[r.id]) || {};
+          resolved.push({ id: r.id, part: r.part || 'dzien', title: r.title, time: r.time || '', attr: r.attr || 'ksiega', xp: r.xp || 25, ...ov, source: 'rule' });
+        }
+      });
+      (rec.custom || []).forEach(c => {
+        resolved.push({ id: c.id, part: c.part || 'dzien', title: c.title, time: c.time || '', attr: c.attr || 'ksiega', xp: c.xp || 20, source: 'custom' });
+      });
+      return { ...bp, items: resolved };
+    }
+
+    function dayCompletion(iso) {
+      const rd = getResolvedDay(iso);
+      const rec = state.days[iso];
+      const total = rd.items.length;
+      if (!rec || !rec.done || !total) return { done: 0, total, pct: 0, won: false };
+      const done = rd.items.filter(it => rec.done[it.id]).length;
+      const pct = Math.round((done / total) * 100);
+      return { done, total, pct, won: pct >= 75 };
+    }
+
+    function didWorkout(iso) {
+      const rec = state.days[iso];
+      return !!(rec && rec.done && (rec.done.h_stal || rec.done.h_stal_bonus));
+    }
+    function weeklyWorkouts(anyDate) {
+      const mon = getMonday(anyDate);
+      let cnt = 0;
+      for (let i = 0; i < 7; i++) {
+        if (didWorkout(fmtISO(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)))) cnt++;
+      }
+      return cnt;
+    }
+
+    function xpForNext(lvl) { return 200 + (lvl - 1) * 60; }
+    function levelFromXp(totalXp) {
+      let lvl = 1, rem = Math.max(0, totalXp);
+      while (rem >= xpForNext(lvl)) { rem -= xpForNext(lvl); lvl++; }
+      return { lvl, inLvl: rem, need: xpForNext(lvl), pct: Math.round((rem / xpForNext(lvl)) * 100) };
+    }
+    function attrLevelFromXp(xp) {
+      let lvl = 1, rem = Math.max(0, xp);
+      while (rem >= 90 + (lvl - 1) * 35) { rem -= 90 + (lvl - 1) * 35; lvl++; }
+      const need = 90 + (lvl - 1) * 35;
+      return { lvl, inLvl: rem, need, pct: Math.round((rem / need) * 100) };
+    }
+    function getRank(lvl) {
+      let r = RANKS[0].title;
+      for (const x of RANKS) if (lvl >= x.minLvl) r = x.title;
+      return r;
+    }
+
+    function computeStats() {
+      const attrXp = { stal: 0, ksiega: 0, dzwignia: 0, cisza: 0 };
+      let totalXp = 0, wins = 0;
+
+      for (const [iso, rec] of Object.entries(state.days)) {
+        if (!rec || !rec.done) continue;
+        const rd = getResolvedDay(iso);
+        let doneCnt = 0;
+        rd.items.forEach(it => {
+          if (rec.done[it.id]) {
+            const a = attrXp[it.attr] !== undefined ? it.attr : 'ksiega';
+            attrXp[a] += it.xp || 25;
+            totalXp += it.xp || 25;
+            doneCnt++;
+          }
+        });
+        if (rd.bonusSteel && rec.done.h_stal_bonus) { attrXp.stal += 35; totalXp += 35; }
+        if (rd.items.length && (doneCnt / rd.items.length) >= 0.75) wins++;
+      }
+
+      const wDays = Object.keys(state.weights || {}).length;
+      attrXp.stal += wDays * 10; totalXp += wDays * 10;
+
+      [...DEFAULT_BOSSES, ...(state.customBosses || [])].forEach(b => {
+        if (state.bosses && state.bosses[b.id]) { attrXp[b.attr] += b.xp; totalXp += b.xp; }
+      });
+
+      const today = new Date();
+      let curStreak = 0;
+      for (let i = 0; i < 400; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        if (dayCompletion(fmtISO(d)).won) curStreak++;
+        else if (i === 0) continue;
+        else break;
+      }
+      const allDates = Object.keys(state.days).sort();
+      let best = curStreak, run = 0, prevMs = null;
+      for (const iso of allDates) {
+        if (dayCompletion(iso).won) {
+          const ms = parseISO(iso).getTime();
+          if (prevMs !== null && Math.round((ms - prevMs) / 86400000) === 1) run++;
+          else run = 1;
+          prevMs = ms;
+          if (run > best) best = run;
+        }
+      }
+      return { totalXp, attrXp, lvlInfo: levelFromXp(totalXp), wins, curStreak, best };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function renderHud(stats) {
+      const { lvl, inLvl, need, pct } = stats.lvlInfo;
+      document.getElementById('hudLvl').textContent = lvl;
+      document.getElementById('hudRank').textContent = getRank(lvl);
+      document.getElementById('hudXp').textContent = `${inLvl} / ${need} XP`;
+      document.getElementById('hudXpBar').style.width = `${pct}%`;
+      document.getElementById('hudStreak').textContent = `${stats.curStreak}d`;
+
+      document.querySelectorAll('.bnav-btn, .dnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+      ['today', 'hero', 'map', 'plan'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', state.tab !== t));
+
+      const isHero = state.tab === 'hero';
+      document.getElementById('topCompact').classList.toggle('hidden', isHero);
+      document.getElementById('topBar').style.display = (isHero && window.innerWidth < 740) ? 'none' : '';
+    }
+
+    function renderToday() {
+      const baseMon = getMonday(new Date());
+      baseMon.setDate(baseMon.getDate() + state.weekOffset * 7);
+      const weekDates = Array.from({ length: 7 }, (_, i) => new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + i));
+      const todayISO = fmtISO(new Date());
+
+      const selD = parseISO(state.selectedDate);
+      const selDow = (selD.getDay() + 6) % 7;
+      document.getElementById('selectedDateLabel').textContent =
+        `${DAY_FULL[selDow]}, ${String(selD.getDate()).padStart(2,'0')}.${String(selD.getMonth()+1).padStart(2,'0')}`;
+
+      const wg = document.getElementById('weekGrid');
+      wg.innerHTML = '';
       weekDates.forEach((d, idx) => {
-        const iso = formatISO(d);
-        const sc = calcDayScore(iso, idx, weekKey);
+        const iso = fmtISO(d);
+        const c = dayCompletion(iso);
         const isSel = iso === state.selectedDate;
         const btn = document.createElement('button');
-        btn.className = 'day-pill' + (isSel ? ' sel' : '');
-        const col = sc.total >= 85 ? 'var(--ok)' : (sc.total >= 60 ? 'var(--warn)' : 'var(--border)');
+        btn.className = 'day-btn' + (iso === todayISO ? ' today' : '') + (isSel ? ' sel' : '');
+        const col = c.won ? 'var(--ok)' : (c.done > 0 ? 'var(--accent)' : '');
         btn.innerHTML = `
-          <span>${DAY_NAMES[idx]}${iso === todayISO ? '·' : ''}</span>
-          <span class="mono">${String(d.getDate()).padStart(2,'0')}</span>
-          <span class="day-bar" style="background:${isSel ? 'currentColor' : col}"></span>
+          <span class="dn">${DAY_SHORT[idx]}</span>
+          <span class="dd num">${String(d.getDate()).padStart(2,'0')}</span>
+          <span class="ddot" style="${!isSel && col ? 'background:'+col : ''}"></span>
         `;
-        btn.onclick = () => { state.selectedDate = iso; saveState(); renderAll(); };
-        dayStrip.appendChild(btn);
+        btn.onclick = () => { state.selectedDate = iso; save(); renderAll(); };
+        wg.appendChild(btn);
       });
 
-      const selIdx = weekISOs.indexOf(state.selectedDate);
-      const selDateObj = parseISO(state.selectedDate);
-      const sc = calcDayScore(state.selectedDate, selIdx, weekKey);
-      document.getElementById('selectedDayTitle').textContent = `${DAY_FULL[selIdx]}, ${String(selDateObj.getDate()).padStart(2,'0')}.${String(selDateObj.getMonth()+1).padStart(2,'0')}.${selDateObj.getFullYear()}`;
-      document.getElementById('selectedDayContext').textContent = getDayContext(selIdx, state.phase, isZjazd, state.selectedDate);
-      document.getElementById('dayScorePct').textContent = `${sc.total}%`;
-      document.getElementById('dayScoreBar').style.width = `${sc.total}%`;
+      const rd = getResolvedDay(state.selectedDate);
+      const chip = document.getElementById('modeChip');
+      chip.textContent = rd.mode.badge;
+      chip.className = `mode-chip ${rd.mode.cls}`;
+      document.getElementById('modeDesc').textContent = rd.mode.desc;
 
-      const badge = document.getElementById('dayVerdictBadge');
-      if (sc.total >= 85) { badge.textContent = 'WYGRANA'; badge.style.color = 'var(--ok)'; badge.style.borderColor = 'var(--ok)'; }
-      else if (sc.total >= 60) { badge.textContent = 'UTRZYMANIE'; badge.style.color = 'var(--warn)'; badge.style.borderColor = 'var(--warn)'; }
-      else { badge.textContent = sc.total === 0 ? 'OTWARTA' : 'STRATA'; badge.style.color = sc.total === 0 ? 'var(--muted)' : 'var(--err)'; badge.style.borderColor = sc.total === 0 ? 'var(--border)' : 'var(--err)'; }
+      const zWrap = document.getElementById('zjazdWrap');
+      const weekKey = fmtISO(getMonday(selD));
+      const hardcodedZjazd = rd.ev && rd.ev.type === 'zjazd';
+      if (rd.isWeekend && !hardcodedZjazd) {
+        zWrap.classList.remove('hidden');
+        document.getElementById('chkZjazd').checked = !!state.zjazdWeeks[weekKey];
+      } else {
+        zWrap.classList.add('hidden');
+      }
 
-      const def = getDefaultTasks(selIdx, state.phase, isZjazd, state.selectedDate);
-      const rec = getDayRecord(state.selectedDate);
-      const allCore = [...def.core, ...rec.custom];
-      document.getElementById('coreCount').textContent = `${sc.coreDone}/${sc.coreTotal}`;
-      document.getElementById('anchorCount').textContent = `${sc.anchorDone}/${sc.anchorTotal}`;
+      const rec = getDay(state.selectedDate);
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
 
-      const coreList = document.getElementById('coreList');
-      coreList.innerHTML = '';
-      allCore.forEach(item => {
-        const checked = !!rec.checked[item.id];
-        const isCustom = item.id.startsWith('cust_');
-        const row = document.createElement('div');
-        row.className = 'item-row';
-        row.style.justifyContent = 'space-between';
-        row.innerHTML = `
-          <label style="display:flex; align-items:flex-start; gap:10px; flex:1; cursor:pointer;">
-            <input type="checkbox" ${checked ? 'checked' : ''} />
-            <span class="${checked ? 'done-text' : ''}" style="font-size:13px;">${escapeHtml(item.label)}</span>
-          </label>
-          ${isCustom ? '<button class="btn btn-ghost btn-sm del-btn" style="padding:2px 7px;min-height:24px;">×</button>' : ''}
-        `;
-        row.querySelector('input').onchange = (e) => { rec.checked[item.id] = e.target.checked; saveState(); renderAll(); };
-        if (isCustom) {
-          row.querySelector('.del-btn').onclick = () => {
-            rec.custom = rec.custom.filter(c => c.id !== item.id);
-            delete rec.checked[item.id];
-            saveState(); renderAll();
+      const nowObj = new Date();
+      const nowH = nowObj.getHours() + nowObj.getMinutes() / 60;
+      const isToday = state.selectedDate === todayISO;
+      const PARTS = [
+        { key: 'rano',    label: 'Rano · start i główne bloki' },
+        { key: 'dzien',   label: 'Dzień · praca / popołudnie' },
+        { key: 'wieczor', label: 'Wieczór · zamknięcie i sen' }
+      ];
+
+      PARTS.forEach(partObj => {
+        const group = rd.items.filter(it => (it.part || 'dzien') === partObj.key);
+        if (!group.length) return;
+        const ph = document.createElement('div');
+        ph.className = 'part-head';
+        ph.textContent = partObj.label;
+        list.appendChild(ph);
+
+        group.forEach(it => {
+          const done = !!rec.done[it.id];
+          const isNow = isToday && !done && typeof it.startH === 'number' && nowH >= it.startH && nowH < it.endH;
+          const a = ATTRS[it.attr] || ATTRS.ksiega;
+          const card = document.createElement('div');
+          card.className = 'task' + (done ? ' done' : '') + (isNow ? ' now-slot' : '');
+          card.innerHTML = `
+            <div class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="t-body">
+              <div class="t-title">${esc(it.title)}</div>
+              <div class="t-meta">
+                ${isNow ? '<span class="now-pill">Teraz</span>' : ''}
+                ${it.time ? `<span class="t-time num">${esc(it.time)}</span>` : ''}
+                <span class="tag ${a.cls}">${a.name}</span>
+                <span class="t-xp num">+${it.xp} XP</span>
+              </div>
+            </div>
+            <div class="t-actions">
+              ${it.hasTimer ? '<button class="tiny-btn accent num" data-timer="90">▶ 90m</button>' : ''}
+              <button class="tiny-btn" data-edit="1" title="Dostosuj">✎</button>
+            </div>
+          `;
+          card.onclick = (e) => {
+            if (e.target.closest('[data-timer]')) { e.stopPropagation(); openTimerWith(90, it.id); return; }
+            if (e.target.closest('[data-edit]')) { e.stopPropagation(); openEditModal(it); return; }
+            const prevLvl = computeStats().lvlInfo.lvl;
+            rec.done[it.id] = !done;
+            save();
+            if (!done) {
+              const nl = computeStats().lvlInfo.lvl;
+              showToast(nl > prevLvl ? `🎉 Awans na Poziom ${nl}!` : `+${it.xp} XP · ${a.name}`);
+            }
+            renderAll();
           };
-        }
-        coreList.appendChild(row);
-      });
-
-      const anchorList = document.getElementById('anchorList');
-      anchorList.innerHTML = '';
-      def.anchors.forEach(item => {
-        const checked = !!rec.checked[item.id];
-        const row = document.createElement('label');
-        row.className = 'item-row';
-        row.innerHTML = `
-          <input type="checkbox" ${checked ? 'checked' : ''} />
-          <span class="${checked ? 'done-text' : ''}" style="font-size:13px;">${escapeHtml(item.label)}</span>
-        `;
-        row.querySelector('input').onchange = (e) => { rec.checked[item.id] = e.target.checked; saveState(); renderAll(); };
-        anchorList.appendChild(row);
-      });
-
-      const noteEl = document.getElementById('dayAuditNote');
-      if (document.activeElement !== noteEl) noteEl.value = rec.note || '';
-    }
-
-    function renderWeekly() {
-      const weekDates = getWeekDates(state.weekOffset);
-      const weekKey = formatISO(weekDates[0]);
-      const isZjazd = !!state.zjazdWeeks[weekKey];
-      const h = { ...PHASE_DEFAULTS[state.phase].hours, ...(state.customHours[state.phase] || {}) };
-      const zjazdH = isZjazd ? 16 : 0;
-      const fixed = h.sleep + h.work + h.courses + h.gym + h.usWindow + h.logistics + zjazdH;
-      const free = Math.max(0, +(168 - fixed).toFixed(1));
-      document.getElementById('freeHoursReadout').textContent = `Zajęte: ${fixed.toFixed(1)}h · Wolne: ${free.toFixed(1)}h / 168h`;
-
-      const segs = [
-        { label: 'Sen', val: h.sleep, col: 'var(--c6)' },
-        { label: 'Praca', val: h.work, col: 'var(--c1)' },
-        { label: 'Kursy', val: h.courses, col: 'var(--c4)' },
-        { label: 'Zjazd', val: zjazdH, col: 'var(--c5)' },
-        { label: 'Siłownia/Logistyka', val: h.gym + h.logistics + h.usWindow, col: 'var(--c2)' },
-        { label: 'Strategiczne', val: free, col: 'var(--c3)' }
-      ];
-      const bar = document.getElementById('hoursBar');
-      const legend = document.getElementById('hoursLegend');
-      bar.innerHTML = ''; legend.innerHTML = '';
-      segs.forEach(s => {
-        if (s.val <= 0) return;
-        const d = document.createElement('div');
-        d.style.width = `${Math.min(100, (s.val / 168) * 100)}%`;
-        d.style.background = s.col;
-        bar.appendChild(d);
-        const l = document.createElement('span');
-        l.innerHTML = `<span class="swatch" style="background:${s.col}"></span>${s.label}: <strong class="mono" style="color:var(--fg)">${s.val.toFixed(1)}h</strong>`;
-        legend.appendChild(l);
-      });
-
-      const specs = [
-        { key: 'sleep', label: 'Sen (tyg.)', min: 42, max: 63, step: 0.5 },
-        { key: 'work', label: 'Praca + dojazdy', min: 0, max: 55, step: 1 },
-        { key: 'courses', label: 'Kursy + dojazd', min: 0, max: 18, step: 0.5 },
-        { key: 'gym', label: 'Siłownia + gotowanie', min: 4, max: 18, step: 0.5 },
-        { key: 'logistics', label: 'Logistyka / admin', min: 4, max: 20, step: 1 },
-        { key: 'usWindow', label: 'Okno US (21:30–22:00)', min: 1, max: 6, step: 0.5 }
-      ];
-      const grid = document.getElementById('slidersGrid');
-      grid.innerHTML = '';
-      specs.forEach(sp => {
-        const box = document.createElement('div');
-        box.className = 'subcard';
-        box.innerHTML = `
-          <div class="row" style="margin-bottom:4px; font-size:12px;">
-            <span class="muted">${sp.label}</span>
-            <span class="mono" style="font-weight:700;">${h[sp.key]} h</span>
-          </div>
-          <input type="range" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${h[sp.key]}" />
-        `;
-        box.querySelector('input').oninput = (e) => {
-          if (!state.customHours[state.phase]) state.customHours[state.phase] = {};
-          state.customHours[state.phase][sp.key] = parseFloat(e.target.value);
-          saveState(); renderWeekly();
-        };
-        grid.appendChild(box);
-      });
-
-      document.getElementById('projWeeklyFree').textContent = `${free.toFixed(1)} h`;
-      document.getElementById('projSplit').innerHTML = PHASE_DEFAULTS[state.phase].splitLabel(free).map(x => `<div>${x}</div>`).join('');
-
-      const projWork = state.phase === 'A' ? 45 : h.work;
-      const baseNon = h.sleep + projWork + h.gym + h.usWindow + h.logistics + 8;
-      const estExam = Math.round((Math.max(0, 168 - (baseNon + 7.5)) * 5 + Math.max(0, 168 - baseNon) * 5) * 0.33);
-      document.getElementById('projExamTotal').textContent = `~${estExam} h`;
-      const pNote = document.getElementById('projExamNote');
-      if (estExam >= 100) { pNote.textContent = `Bezpieczny zapas (cel 80–120 h, etat ${projWork}h)`; pNote.style.color = 'var(--ok)'; }
-      else if (estExam >= 80) { pNote.textContent = `W punkt (cel 80–120 h, etat ${projWork}h)`; pNote.style.color = 'var(--warn)'; }
-      else { pNote.textContent = `Za ciasno (<80 h) — zetnij logistykę lub pilnuj weekendów`; pNote.style.color = 'var(--err)'; }
-
-      const tbody = document.getElementById('weekMatrixBody');
-      tbody.innerHTML = '';
-      let wins = 0;
-      weekDates.forEach((d, idx) => {
-        const iso = formatISO(d);
-        const sc = calcDayScore(iso, idx, weekKey);
-        if (sc.total >= 80) wins++;
-        const tr = document.createElement('tr');
-        tr.className = 'click-row';
-        tr.onclick = () => { state.selectedDate = iso; state.activeTab = 'protocol'; saveState(); renderAll(); };
-        const col = sc.total >= 85 ? 'var(--ok)' : (sc.total >= 60 ? 'var(--warn)' : 'var(--muted)');
-        tr.innerHTML = `
-          <td class="mono" style="white-space:nowrap;font-weight:600;">${DAY_NAMES[idx]} ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}</td>
-          <td class="muted">${escapeHtml(getDayContext(idx, state.phase, isZjazd, iso))}</td>
-          <td class="mono" style="text-align:center;">${sc.coreDone}/${sc.coreTotal}</td>
-          <td class="mono" style="text-align:center;">${sc.anchorDone}/${sc.anchorTotal}</td>
-          <td class="mono" style="text-align:right;font-weight:700;color:${col}">${sc.total}%</td>
-        `;
-        tbody.appendChild(tr);
-      });
-      document.getElementById('matrixSummary').textContent = `Wygrane tury: ${wins} / 7`;
-    }
-
-    function renderShield() {
-      const grid = document.getElementById('shieldGrid');
-      grid.innerHTML = '';
-      let done = 0, total = 0;
-      SHIELD_GROUPS.forEach(g => {
-        const card = document.createElement('div');
-        card.className = 'subcard stack';
-        card.innerHTML = `<div class="stat-label mono" style="text-transform:uppercase;font-weight:700;">${g.title}</div>`;
-        g.items.forEach(item => {
-          total++;
-          const checked = !!state.shield[item.id];
-          if (checked) done++;
-          const row = document.createElement('label');
-          row.style.cssText = 'display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;';
-          row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} style="width:17px;height:17px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;" /><span class="${checked ? 'done-text' : ''}">${escapeHtml(item.text)}</span>`;
-          row.querySelector('input').onchange = (e) => { state.shield[item.id] = e.target.checked; saveState(); renderShield(); };
-          card.appendChild(row);
+          list.appendChild(card);
         });
-        grid.appendChild(card);
       });
-      document.getElementById('shieldProgress').textContent = `${done} / ${total}`;
+
+      if (rd.bonusSteel) {
+        const bDone = !!rec.done.h_stal_bonus;
+        const bCard = document.createElement('div');
+        bCard.className = 'task bonus' + (bDone ? ' done' : '');
+        bCard.innerHTML = `
+          <div class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="t-body">
+            <div class="t-title">Dodatkowy trening lub bieg (opcjonalnie)</div>
+            <div class="t-meta">
+              <span class="tag a-stal">Bonus · Stal</span>
+              <span class="t-xp num">+35 XP</span>
+            </div>
+          </div>
+        `;
+        bCard.onclick = () => {
+          rec.done.h_stal_bonus = !bDone;
+          save();
+          if (!bDone) showToast('+35 XP · Bonus Stal');
+          renderAll();
+        };
+        list.appendChild(bCard);
+      }
+
+      const wCount = weeklyWorkouts(selD);
+      document.getElementById('steelWeekTxt').textContent = `${wCount} / 3`;
+      document.querySelectorAll('#steelPips .pip').forEach((p, i) => p.classList.toggle('on', i < wCount));
+
+      const entries = Object.entries(state.weights || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      const latestW = entries.length ? Number(entries[entries.length - 1][1]) : 62.0;
+      const wInp = document.getElementById('weightInput');
+      if (document.activeElement !== wInp) wInp.value = state.weights[state.selectedDate] ?? '';
+      document.getElementById('weightSummary').textContent = `${latestW.toFixed(1)} → 76.0 kg`;
+      document.getElementById('weightBar').style.width = `${Math.max(0, Math.min(100, ((latestW - 62) / 14) * 100))}%`;
+    }
+
+    function renderHero(stats) {
+      const { lvl, pct } = stats.lvlInfo;
+      document.getElementById('heroLvl').textContent = lvl;
+      document.getElementById('heroRank').textContent = getRank(lvl);
+      document.getElementById('heroXpSub').textContent = `${stats.totalXp} XP łącznie · ${stats.lvlInfo.need - stats.lvlInfo.inLvl} XP do kolejnego poziomu`;
+      document.getElementById('heroXpBar').style.width = `${pct}%`;
+
+      document.getElementById('kpiStreak').textContent = `${stats.curStreak}d`;
+      document.getElementById('kpiBest').textContent = `${stats.best}d`;
+      document.getElementById('kpiWins').textContent = stats.wins;
+
+      const wEntries = Object.entries(state.weights || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      const latestW = wEntries.length ? Number(wEntries[wEntries.length - 1][1]) : 62.0;
+      document.getElementById('kpiWeight').textContent = `${latestW.toFixed(1)} kg`;
+
+      const cs = getComputedStyle(document.documentElement);
+      const colK = cs.getPropertyValue('--ksiega').trim();
+      const colS = cs.getPropertyValue('--stal').trim();
+      const colD = cs.getPropertyValue('--dzwignia').trim();
+      const colC = cs.getPropertyValue('--cisza').trim();
+      const colB = cs.getPropertyValue('--border').trim();
+
+      const attrKeys = ['ksiega', 'stal', 'dzwignia', 'cisza'];
+      const levels = {};
+      const barsEl = document.getElementById('attrBars');
+      barsEl.innerHTML = '';
+      attrKeys.forEach(k => {
+        const a = ATTRS[k];
+        const info = attrLevelFromXp(stats.attrXp[k]);
+        levels[k] = info.lvl + info.pct / 100;
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="row" style="font-size:13px;margin-bottom:5px;">
+            <span><strong style="color:${a.varCol};">${a.name}</strong> <span class="muted">· ${a.desc}</span></span>
+            <span class="num" style="font-weight:700;">Poz. ${info.lvl}</span>
+          </div>
+          <div class="bar" style="margin-top:0;"><div class="bar-fill" style="width:${Math.max(5, info.pct)}%;background:${a.varCol};"></div></div>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      const maxVal = Math.max(4, ...Object.values(levels));
+      const cx = 140, cy = 98, R = 64;
+      const norm = k => Math.max(0.2, Math.min(1, levels[k] / maxVal));
+      const pTop = [cx, cy - R * norm('ksiega')];
+      const pRight = [cx + R * norm('stal'), cy];
+      const pBot = [cx, cy + R * norm('cisza')];
+      const pLeft = [cx - R * norm('dzwignia'), cy];
+      const polyPts = [pTop, pRight, pBot, pLeft].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+      const rings = [0.33, 0.66, 1].map(f => {
+        const r = R * f;
+        return `<polygon points="${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}" fill="none" stroke="${colB}" stroke-width="1"/>`;
+      }).join('');
+      document.getElementById('radarSvg').innerHTML = `
+        ${rings}
+        <line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="${colB}" stroke-width="1"/>
+        <line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="${colB}" stroke-width="1"/>
+        <polygon points="${polyPts}" fill="${colK}" fill-opacity="0.2" stroke="${colK}" stroke-width="2.2"/>
+        <circle cx="${pTop[0]}" cy="${pTop[1]}" r="4.5" fill="${colK}"/>
+        <circle cx="${pRight[0]}" cy="${pRight[1]}" r="4.5" fill="${colS}"/>
+        <circle cx="${pBot[0]}" cy="${pBot[1]}" r="4.5" fill="${colC}"/>
+        <circle cx="${pLeft[0]}" cy="${pLeft[1]}" r="4.5" fill="${colD}"/>
+        <text x="${cx}" y="20" text-anchor="middle" fill="${colK}" font-size="11.5" font-weight="700">Księga</text>
+        <text x="${cx+R+10}" y="${cy+4}" text-anchor="start" fill="${colS}" font-size="11.5" font-weight="700">Stal</text>
+        <text x="${cx}" y="186" text-anchor="middle" fill="${colC}" font-size="11.5" font-weight="700">Cisza</text>
+        <text x="${cx-R-10}" y="${cy+4}" text-anchor="end" fill="${colD}" font-size="11.5" font-weight="700">Dźwignia</text>
+      `;
+
+      const delta = latestW - 62.0;
+      document.getElementById('weightDelta').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} kg`;
+      const last7 = wEntries.slice(-7).map(e => Number(e[1]));
+      document.getElementById('weightAvg7').textContent = last7.length ? `Śr. 7d: ${(last7.reduce((a,b)=>a+b,0)/last7.length).toFixed(1)} kg` : 'Śr. 7d: —';
+
+      const ptsData = wEntries.length ? wEntries.slice(-24).map(e => Number(e[1])) : [62.0, 62.0];
+      if (ptsData.length === 1) ptsData.push(ptsData[0]);
+      const minW = Math.min(60, ...ptsData) - 1, maxW = Math.max(76, ...ptsData) + 1;
+      const W = 320, H = 120, pad = 10;
+      const coords = ptsData.map((val, idx) => [pad + (idx / (ptsData.length - 1)) * (W - pad * 2), H - pad - ((val - minW) / (maxW - minW)) * (H - pad * 2)]);
+      const goalY = H - pad - ((76 - minW) / (maxW - minW)) * (H - pad * 2);
+      const lineStr = coords.map(c => c.map(v => v.toFixed(1)).join(',')).join(' ');
+      const areaStr = `${coords[0][0].toFixed(1)},${H-pad} ${lineStr} ${coords[coords.length-1][0].toFixed(1)},${H-pad}`;
+      document.getElementById('weightSvg').innerHTML = `
+        <line x1="${pad}" y1="${goalY.toFixed(1)}" x2="${W-pad}" y2="${goalY.toFixed(1)}" stroke="${colK}" stroke-opacity="0.45" stroke-dasharray="4 4" stroke-width="1.2"/>
+        <polygon points="${areaStr}" fill="${colS}" fill-opacity="0.14"/>
+        <polyline points="${lineStr}" fill="none" stroke="${colS}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${coords[coords.length-1][0].toFixed(1)}" cy="${coords[coords.length-1][1].toFixed(1)}" r="4.5" fill="${colS}"/>
+      `;
+
+      const allBosses = [...DEFAULT_BOSSES, ...(state.customBosses || [])];
+      document.getElementById('bossCount').textContent = `${allBosses.filter(b => state.bosses && state.bosses[b.id]).length}/${allBosses.length}`;
+      const bEl = document.getElementById('bossList');
+      bEl.innerHTML = '';
+      allBosses.forEach(b => {
+        const done = !!(state.bosses && state.bosses[b.id]);
+        const isCustom = b.id.startsWith('cb_');
+        const a = ATTRS[b.attr] || ATTRS.ksiega;
+        const div = document.createElement('div');
+        div.className = 'boss' + (done ? ' done' : '');
+        div.innerHTML = `
+          <div class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="t-body">
+            <div class="t-title" style="font-size:13.5px;">${esc(b.title)}</div>
+            <div class="t-meta"><span class="tag ${a.cls}">${a.name}</span><span class="t-xp num">+${b.xp} XP</span></div>
+          </div>
+          ${isCustom ? '<button class="tiny-btn" data-del="1">×</button>' : ''}
+        `;
+        div.onclick = (e) => {
+          if (isCustom && e.target.closest('[data-del]')) {
+            e.stopPropagation(); state.customBosses = state.customBosses.filter(x => x.id !== b.id);
+            delete state.bosses[b.id]; save(); renderAll(); return;
+          }
+          if (!state.bosses) state.bosses = {};
+          const prev = computeStats().lvlInfo.lvl;
+          state.bosses[b.id] = !done; save();
+          if (!done) {
+            const nl = computeStats().lvlInfo.lvl;
+            showToast(nl > prev ? `🎉 Kamień milowy · Poziom ${nl}!` : `✓ Odhaczono · +${b.xp} XP`);
+          }
+          renderAll();
+        };
+        bEl.appendChild(div);
+      });
+    }
+
+    function renderMap() {
+      const thisMon = getMonday(new Date());
+      const startDate = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() - 15 * 7);
+      const todayISO = fmtISO(new Date());
+      const hm = document.getElementById('heatmapGrid');
+      hm.innerHTML = '';
+      for (let i = 0; i < 112; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const iso = fmtISO(d);
+        const c = dayCompletion(iso);
+        const cell = document.createElement('div');
+        let cls = c.won ? ' hm-3' : (c.pct >= 45 ? ' hm-2' : (c.done >= 1 ? ' hm-1' : ''));
+        cell.className = 'hm-cell' + cls + (iso === todayISO ? ' hm-today' : '');
+        cell.title = `${iso}: ${c.done}/${c.total}`;
+        cell.onclick = () => {
+          state.selectedDate = iso;
+          state.weekOffset = Math.floor((getMonday(d) - getMonday(new Date())) / (7 * 86400000));
+          state.tab = 'today'; save(); renderAll();
+        };
+        hm.appendChild(cell);
+      }
+
+      const today = new Date();
+      const last14 = Array.from({ length: 14 }, (_, i) => fmtISO(new Date(today.getFullYear(), today.getMonth(), today.getDate() - (13 - i))));
+      const tracks = [
+        { name: 'Księga (główny cel)', col: 'var(--ksiega)', test: iso => !!(state.days[iso] && state.days[iso].done && state.days[iso].done.h_core1) },
+        { name: 'Paliwo (4 posiłki)',  col: 'var(--stal)',   test: iso => !!(state.days[iso] && state.days[iso].done && state.days[iso].done.h_fuel) },
+        { name: 'Stal (treningi)',     col: 'var(--stal)',   test: iso => didWorkout(iso), countMode: true },
+        { name: 'Bez gier i feedów',   col: 'var(--cisza)',  test: iso => !!(state.days[iso] && state.days[iso].done && state.days[iso].done.h_quiet) },
+        { name: 'Sen 23:00–06:30',     col: 'var(--cisza)',  test: iso => !!(state.days[iso] && state.days[iso].done && state.days[iso].done.h_sleep) }
+      ];
+      const mx = document.getElementById('habitMatrix');
+      mx.innerHTML = '';
+      tracks.forEach(tr => {
+        let metric = '';
+        if (tr.countMode) metric = `${last14.filter(tr.test).length}×`;
+        else {
+          let hs = 0;
+          for (let i = 0; i < 120; i++) {
+            const iso = fmtISO(new Date(today.getFullYear(), today.getMonth(), today.getDate() - i));
+            if (tr.test(iso)) hs++; else if (i === 0) continue; else break;
+          }
+          metric = `${hs}d`;
+        }
+        const dots = last14.map(iso => `<span class="mdot" style="${tr.test(iso) ? 'background:'+tr.col : ''}"></span>`).join('');
+        const row = document.createElement('div');
+        row.className = 'matrix-row';
+        row.innerHTML = `
+          <span style="font-size:13px;font-weight:600;flex:1;min-width:105px;">${esc(tr.name)}</span>
+          <div class="mdots">${dots}</div>
+          <span class="num" style="font-size:12px;font-weight:700;color:${tr.col};min-width:28px;text-align:right;">${metric}</span>
+        `;
+        mx.appendChild(row);
+      });
+
+      const rulesEl = document.getElementById('customRulesList');
+      rulesEl.innerHTML = '';
+      if (!state.customRules || !state.customRules.length) {
+        rulesEl.innerHTML = '<div class="muted">Nie dodałeś jeszcze własnych stałych nawyków. Kliknij „+ Nowy nawyk”, aby ustawić np. Angielski we wtorki i czwartki.</div>';
+      } else {
+        state.customRules.forEach(r => {
+          const a = ATTRS[r.attr] || ATTRS.ksiega;
+          const daysTxt = (r.days || []).map(i => DAY_SHORT[i]).join(', ');
+          const div = document.createElement('div');
+          div.className = 'row';
+          div.style.cssText = 'padding:10px 12px;border-radius:12px;background:var(--surface2);';
+          div.innerHTML = `
+            <div>
+              <div style="font-size:13.5px;font-weight:650;">${esc(r.title)}</div>
+              <div class="muted" style="font-size:12px;">${daysTxt}${r.time ? ' · ' + esc(r.time) : ''} · ${a.name}</div>
+            </div>
+            <button class="tiny-btn" style="color:var(--stal);">Usuń</button>
+          `;
+          div.querySelector('button').onclick = () => {
+            state.customRules = state.customRules.filter(x => x.id !== r.id);
+            save(); renderAll();
+          };
+          rulesEl.appendChild(div);
+        });
+      }
+    }
+
+    function renderPlan() {
+      const todayISO = fmtISO(new Date());
+      const rm = document.getElementById('roadmapList');
+      rm.innerHTML = '';
+      ROADMAP.forEach(q => {
+        const isNow = todayISO >= q.activeRange[0] && todayISO <= q.activeRange[1];
+        const div = document.createElement('div');
+        div.className = 'q-card' + (isNow ? ' current' : '');
+        div.innerHTML = `
+          <div class="row">
+            <strong style="font-size:14px;">${q.period}</strong>
+            <span class="tag ${isNow ? 'a-cisza' : 'a-ksiega'}">${isNow ? 'Teraz · ' : ''}${q.label}</span>
+          </div>
+          <ul class="q-list">${q.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+        `;
+        rm.appendChild(div);
+      });
+
+      const up = document.getElementById('upcomingList');
+      up.innerHTML = '';
+      const today = new Date();
+      const todayMs = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+      Object.entries(EXACT_CALENDAR)
+        .filter(([iso, ev]) => ev.major && parseISO(iso).getTime() >= todayMs)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .slice(0, 9)
+        .forEach(([iso, ev]) => {
+          const d = parseISO(iso);
+          const dl = Math.round((d.getTime() - todayMs) / 86400000);
+          const cd = dl === 0 ? 'Dziś' : (dl === 1 ? 'Jutro' : `za ${dl} dni`);
+          const div = document.createElement('div');
+          div.className = 'row';
+          div.style.cssText = 'padding:10px 12px;border-radius:12px;background:var(--surface2);';
+          div.innerHTML = `
+            <div>
+              <div class="muted num" style="font-size:11.5px;">${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} · ${ev.time}</div>
+              <div style="font-size:13.5px;font-weight:650;">${esc(ev.title)}</div>
+            </div>
+            <span class="tag a-ksiega num">${cd}</span>
+          `;
+          up.appendChild(div);
+        });
+
+      document.getElementById('workStartInput').value = state.workStart || '2027-02-01';
     }
 
     function renderAll() {
-      renderHeaderStats();
-      renderTabs();
-      renderProtocol();
-      renderDaily();
-      renderWeekly();
-      renderShield();
+      applyTheme();
+      const stats = computeStats();
+      renderHud(stats);
+      if (state.tab === 'today') renderToday();
+      else if (state.tab === 'hero') renderHero(stats);
+      else if (state.tab === 'map') renderMap();
+      else renderPlan();
     }
 
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); renderTabs(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    });
-    document.getElementById('phaseSelect').onchange = (e) => { state.phase = e.target.value; saveState(); renderAll(); };
-    function shiftSelectedDay(delta) {
-      const d = parseISO(state.selectedDate);
-      d.setDate(d.getDate() + delta);
-      state.selectedDate = formatISO(d);
-      const monNow = getMonday(new Date());
-      const monNew = getMonday(d);
-      state.weekOffset = Math.round((monNew - monNow) / (7 * 86400000));
-      saveState();
-      renderAll();
+    // MODAL (ADD NEW OR EDIT EXISTING TASK)
+    let modalEditing = null;
+    function openAddModal(defaultScope) {
+      modalEditing = null;
+      document.getElementById('modalTitle').textContent = defaultScope === 'days' ? 'Nowy stały nawyk' : 'Dodaj zadanie';
+      document.getElementById('mText').value = '';
+      document.getElementById('mTime').value = '';
+      document.getElementById('mPart').value = 'dzien';
+      document.getElementById('mAttr').value = 'ksiega';
+      document.getElementById('mScopeBox').classList.remove('hidden');
+      document.getElementById('mScope').value = defaultScope || 'day';
+      document.getElementById('mDowWrap').classList.toggle('hidden', (defaultScope || 'day') !== 'days');
+      document.getElementById('btnDeleteModal').classList.add('hidden');
+      document.getElementById('taskModal').classList.remove('hidden');
+      document.getElementById('mText').focus();
     }
-    document.getElementById('protoPrevDay').onclick = () => shiftSelectedDay(-1);
-    document.getElementById('protoNextDay').onclick = () => shiftSelectedDay(1);
-    document.getElementById('protoTodayDay').onclick = () => { state.weekOffset = 0; state.selectedDate = formatISO(new Date()); saveState(); renderAll(); };
-    document.getElementById('prevWeek').onclick = () => { state.weekOffset--; saveState(); renderAll(); };
-    document.getElementById('nextWeek').onclick = () => { state.weekOffset++; saveState(); renderAll(); };
-    document.getElementById('goToday').onclick = () => { state.weekOffset = 0; state.selectedDate = formatISO(new Date()); saveState(); renderAll(); };
-    document.getElementById('toggleZjazd').onchange = (e) => { state.zjazdWeeks[formatISO(getWeekDates(state.weekOffset)[0])] = e.target.checked; saveState(); renderAll(); };
-    document.getElementById('customTaskForm').onsubmit = (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('customTaskInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      getDayRecord(state.selectedDate).custom.push({ id: 'cust_' + Date.now(), label: txt });
-      inp.value = ''; saveState(); renderAll();
-    };
-    document.getElementById('dayAuditNote').oninput = (e) => { getDayRecord(state.selectedDate).note = e.target.value; saveState(); };
-    document.getElementById('btnResetPhaseHours').onclick = () => { delete state.customHours[state.phase]; saveState(); renderWeekly(); };
-    document.getElementById('btnSaveWeight').onclick = () => {
-      const v = parseFloat(document.getElementById('weightInput').value);
-      if (isNaN(v) || v < 45 || v > 120) return;
-      if (!state.weights) state.weights = {};
-      state.weights[state.selectedDate] = Math.round(v * 10) / 10;
-      saveState(); renderProtocol();
-    };
-    document.getElementById('btnPrintProto').onclick = () => window.print();
-
-    document.getElementById('btnExport').onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `ksiega-tur-backup-${formatISO(new Date())}.json`; a.click();
-      URL.revokeObjectURL(url);
-    };
-    document.getElementById('inputImport').onchange = (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { const imp = JSON.parse(r.result); if (imp && imp.days) { state = imp; saveState(); renderAll(); } } catch (err) {} };
-      r.readAsText(f);
-    };
-
-    let timerSec = 50 * 60, timerPreset = 50 * 60, timerInt = null;
-    function updateTimer() {
-      document.getElementById('timerDisplay').textContent = `${String(Math.floor(timerSec / 60)).padStart(2,'0')}:${String(timerSec % 60).padStart(2,'0')}`;
+    function openEditModal(it) {
+      modalEditing = it;
+      document.getElementById('modalTitle').textContent = 'Dostosuj zadanie na ten dzień';
+      document.getElementById('mText').value = it.title || '';
+      document.getElementById('mTime').value = it.time || '';
+      document.getElementById('mPart').value = it.part || 'dzien';
+      document.getElementById('mAttr').value = it.attr || 'ksiega';
+      document.getElementById('mScopeBox').classList.add('hidden');
+      document.getElementById('btnDeleteModal').classList.remove('hidden');
+      document.getElementById('taskModal').classList.remove('hidden');
     }
-    document.querySelectorAll('.preset-btn').forEach(b => {
-      b.onclick = () => { clearInterval(timerInt); timerInt = null; document.getElementById('timerToggle').textContent = 'Start'; timerPreset = parseInt(b.dataset.mins, 10) * 60; timerSec = timerPreset; updateTimer(); };
-    });
-    document.getElementById('timerToggle').onclick = () => {
-      const btn = document.getElementById('timerToggle');
-      if (timerInt) { clearInterval(timerInt); timerInt = null; btn.textContent = 'Wznów'; }
-      else {
-        btn.textContent = 'Pauza';
-        timerInt = setInterval(() => {
-          if (timerSec > 0) { timerSec--; updateTimer(); }
-          else { clearInterval(timerInt); timerInt = null; btn.textContent = 'Koniec'; }
-        }, 1000);
+    function closeModal() { document.getElementById('taskModal').classList.add('hidden'); }
+
+    document.getElementById('btnOpenAdd').onclick = () => openAddModal('day');
+    document.getElementById('btnAddRule').onclick = () => openAddModal('days');
+    document.getElementById('btnCloseModal').onclick = closeModal;
+    document.getElementById('btnCancelModal').onclick = closeModal;
+    document.getElementById('mScope').onchange = (e) => {
+      document.getElementById('mDowWrap').classList.toggle('hidden', e.target.value !== 'days');
+    };
+    document.querySelectorAll('.dow-chip').forEach(b => { b.onclick = () => b.classList.toggle('on'); });
+
+    document.getElementById('btnSaveModal').onclick = () => {
+      const title = document.getElementById('mText').value.trim();
+      if (!title) return;
+      const time = document.getElementById('mTime').value.trim();
+      const part = document.getElementById('mPart').value;
+      const attr = document.getElementById('mAttr').value;
+
+      if (modalEditing) {
+        const rec = getDay(state.selectedDate);
+        if (modalEditing.source === 'custom') {
+          const idx = rec.custom.findIndex(x => x.id === modalEditing.id);
+          if (idx >= 0) rec.custom[idx] = { ...rec.custom[idx], title, time, part, attr };
+        } else {
+          rec.overrides[modalEditing.id] = { title, time, part, attr };
+        }
+        save(); closeModal(); renderAll(); showToast('Zadanie zaktualizowane');
+        return;
+      }
+
+      const scope = document.getElementById('mScope').value;
+      if (scope === 'days') {
+        const days = Array.from(document.querySelectorAll('.dow-chip.on')).map(b => Number(b.dataset.dow));
+        if (!days.length) return;
+        state.customRules.push({ id: 'r_' + Date.now(), title, time, part, attr, days, xp: 25 });
+        save(); closeModal(); renderAll(); showToast('Dodano stały nawyk');
+      } else {
+        getDay(state.selectedDate).custom.push({ id: 'c_' + Date.now(), title, time, part, attr, xp: 20 });
+        save(); closeModal(); renderAll(); showToast('Dodano na dziś');
       }
     };
-    document.getElementById('timerReset').onclick = () => { clearInterval(timerInt); timerInt = null; timerSec = timerPreset; document.getElementById('timerToggle').textContent = 'Start'; updateTimer(); };
 
-    // Service Worker (Network-First) + auto-check updates + Native Install Prompt
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
-        reg.update().catch(() => {});
-      }).catch(() => {});
-      let refreshed = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshed) { refreshed = true; location.reload(); }
-      });
-    }
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBanner').classList.remove('hidden');
-    });
-    document.getElementById('btnInstallPwa').onclick = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installBanner').classList.add('hidden');
+    document.getElementById('btnDeleteModal').onclick = () => {
+      if (!modalEditing) return;
+      const rec = getDay(state.selectedDate);
+      if (modalEditing.source === 'custom') rec.custom = rec.custom.filter(x => x.id !== modalEditing.id);
+      else rec.hidden[modalEditing.id] = true;
+      delete rec.done[modalEditing.id];
+      save(); closeModal(); renderAll(); showToast('Usunięto z tego dnia');
     };
 
+    // TIMER
+    let timerSec = 90 * 60, timerRun = false, timerInt = null, timerTarget = 'h_core1';
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = `${String(Math.floor(timerSec/60)).padStart(2,'0')}:${String(timerSec%60).padStart(2,'0')}`;
+      document.getElementById('timerToggle').textContent = timerRun ? 'Pauza' : 'Start';
+    }
+    function openTimerWith(mins, targetId) {
+      if (targetId) timerTarget = targetId;
+      document.getElementById('timerDrawer').classList.remove('hidden');
+      if (!timerRun) { timerSec = mins * 60; updateTimerUI(); }
+    }
+    document.getElementById('btnToggleTimer').onclick = () => document.getElementById('timerDrawer').classList.toggle('hidden');
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.onclick = () => { clearInterval(timerInt); timerRun = false; timerSec = Number(b.dataset.mins) * 60; updateTimerUI(); };
+    });
+    document.getElementById('timerToggle').onclick = () => {
+      if (timerRun) { clearInterval(timerInt); timerRun = false; }
+      else {
+        timerRun = true;
+        timerInt = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimerUI(); }
+          else {
+            clearInterval(timerInt); timerRun = false; updateTimerUI();
+            const rec = getDay(state.selectedDate);
+            rec.done[timerTarget] = true; save(); renderAll();
+            showToast('✓ Blok ukończony · +XP!');
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    };
+    document.getElementById('timerReset').onclick = () => { clearInterval(timerInt); timerRun = false; timerSec = 90 * 60; updateTimerUI(); };
+
+    // NAV & THEME & SETTINGS
+    const toggleTheme = () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; save(); renderAll(); };
+    document.getElementById('btnTheme').onclick = toggleTheme;
+    document.getElementById('btnThemeHero').onclick = toggleTheme;
+
+    document.querySelectorAll('.bnav-btn, .dnav-btn').forEach(b => {
+      b.onclick = () => { state.tab = b.dataset.tab; save(); renderAll(); };
+    });
+    document.getElementById('prevWeek').onclick = () => { state.weekOffset--; save(); renderAll(); };
+    document.getElementById('nextWeek').onclick = () => { state.weekOffset++; save(); renderAll(); };
+    document.getElementById('btnToday').onclick = () => { state.weekOffset = 0; state.selectedDate = fmtISO(new Date()); save(); renderAll(); };
+    document.getElementById('chkZjazd').onchange = (e) => {
+      state.zjazdWeeks[fmtISO(getMonday(parseISO(state.selectedDate)))] = e.target.checked;
+      save(); renderAll();
+    };
+    document.getElementById('workStartInput').onchange = (e) => {
+      if (e.target.value) { state.workStart = e.target.value; save(); showToast('Zapisano start etatu'); renderAll(); }
+    };
+    document.getElementById('customBossForm').onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('customBossInput');
+      const txt = inp.value.trim(); if (!txt) return;
+      state.customBosses.push({ id: 'cb_' + Date.now(), title: txt, attr: document.getElementById('customBossAttr').value, xp: 300 });
+      inp.value = ''; save(); renderAll();
+    };
+    document.getElementById('btnSaveWeight').onclick = () => {
+      const val = parseFloat(document.getElementById('weightInput').value);
+      if (isNaN(val) || val < 45 || val > 120) return;
+      state.weights[state.selectedDate] = Math.round(val * 10) / 10;
+      save(); showToast(`Zapisano ${val.toFixed(1)} kg (+10 XP)`); renderAll();
+    };
+    document.getElementById('btnExport').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ksiega-tur-${fmtISO(new Date())}.json`; a.click();
+    };
+    document.getElementById('inputImport').onchange = (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = JSON.parse(r.result); save(); renderAll(); showToast('Kopia przywrócona'); } catch { showToast('Błąd pliku'); } };
+      r.readAsText(file);
+    };
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBanner').classList.remove('hidden'); });
+    document.getElementById('btnInstallPwa').onclick = async () => {
+      if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+    };
+    if ('serviceWorker' in navigator) {
+      let rel = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rel) { rel = true; window.location.reload(); } });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {}); });
+    }
+
+    updateTimerUI();
     renderAll();
   </script>
 </body>
