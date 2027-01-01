@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ksiega-tur-pwa-v4';
+const CACHE_NAME = 'ksiega-tur-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-First: always pulls fresh version when online, falls back to cache when offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
